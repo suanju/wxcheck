@@ -1,0 +1,15 @@
+# Environment & secrets (never commit API keys or private configs)
+.env
+.env.*
+*.key
+*.pem
+*.local
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.tmp

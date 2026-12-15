@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <defs>
+    <linearGradient id="wa_bg" x1="3" y1="2" x2="37" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="58%" stop-color="#3B4FE0" />
+      <stop offset="100%" stop-color="#1E3A8A" />
+    </linearGradient>
+    <radialGradient id="wa_glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(33 34) rotate(-135) scale(24)">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="wa_shield_fill" x1="20" y1="7" x2="20" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.05" />
+    </linearGradient>
+    <linearGradient id="wa_pulse" x1="13" y1="22" x2="27" y2="15" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="72%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#6EE7B7" />
+    </linearGradient>
+  </defs>
+  <rect width="40" height="40" rx="10.5" fill="url(#wa_bg)" />
+  <rect width="40" height="40" rx="10.5" fill="url(#wa_glow)" />
+  <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="9.75" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.5" />
+  <path
+    d="M20 7.2L30.2 11.1C30.68 11.29 31 11.75 31 12.27V19.2C31 25.55 26.5 30.82 20.48 32.64C20.17 32.73 19.83 32.73 19.52 32.64C13.5 30.82 9 25.55 9 19.2V12.27C9 11.75 9.32 11.29 9.8 11.1L20 7.2Z"
+    fill="url(#wa_shield_fill)"
+    stroke="#FFFFFF"
+    stroke-opacity="0.88"
+    stroke-width="1.6"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M13.2 17.6L15.8 22.8L18.5 18L21.1 22.8L26.8 15.4"
+    stroke="url(#wa_pulse)"
+    stroke-width="2.35"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="26.8" cy="15.4" r="2.2" fill="#34D399" stroke="#FFFFFF" stroke-width="1" />
+</svg>

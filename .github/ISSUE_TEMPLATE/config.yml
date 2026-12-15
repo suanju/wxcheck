@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 🌐 线上免登录在线检测 & 免费领取 50 次试用 API Key
+    url: https://wxcheck.it.com/
+    about: 打开官网即可直接体验微信链接风控检测，或一键领取免费试用 API Key 进行联调。
+  - name: 🎨 微信风控展示（四态拦截页对照）
+    url: https://wxcheck.it.com/risk-showcase
+    about: 直观对比正常访问、红标停止访问、蓝标风险提示与长按复制限制界面与 JSON 字段。
+  - name: ❓ 常见问题 FAQ 与申诉解封指南
+    url: https://wxcheck.it.com/faq
+    about: 查阅检测原理、状态码说明、限流重试与 weixin110 官方申诉流程。
