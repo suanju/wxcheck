@@ -1,14 +1,14 @@
 <div align="center">
 
 <a href="https://wxcheck.it.com/" target="_blank">
-  <img src="./assets/logo.svg" alt="WeChat Link Guard Logo" width="76" height="76" />
+  <img src="./assets/logo.svg" alt="WeChat & QQ Link Guard Logo" width="76" height="76" />
 </a>
 
-# WeChat Link Guard (`wxcheck`)
+# WeChat & QQ Link Guard (`wxcheck`)
 
-**Real-Time WeChat URL Risk & Domain Block Detection Service + OpenAPI**
+**Real-Time WeChat & QQ Dual-Platform URL Risk, Domain Block Detection & Unified OpenAPI**
 
-*Real protocol-level verdict · Zero-click · No messaging · No screenshots or OCR · Millisecond detection of Red Block, Warning, and Copy-to-Browser restrictions*
+*Real protocol-level verdicts · Zero-click · No messaging · No screenshots or OCR · Millisecond detection for WeChat Red Block / Warning / Copy & QQ Security Center Interstitials (`c.pc.qq.com`)*
 
 <p>
   <a href="https://wxcheck.it.com/" target="_blank">
@@ -17,8 +17,11 @@
   <a href="https://wxcheck.xisb.cn/" target="_blank">
     <img src="https://img.shields.io/badge/Mirror-wxcheck.xisb.cn-0EA5E9?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Mirror URL" />
   </a>
+  <a href="https://suanju.github.io/wxcheck/" target="_blank">
+    <img src="https://img.shields.io/badge/GitHub%20Pages-Docs%20Site-4F46E5?style=for-the-badge&logo=githubpages&logoColor=white" alt="GitHub Pages" />
+  </a>
   <a href="./docs/API.md">
-    <img src="https://img.shields.io/badge/OpenAPI-REST%20JSON-10B981?style=for-the-badge&logo=openapiinitiative&logoColor=white" alt="OpenAPI" />
+    <img src="https://img.shields.io/badge/OpenAPI-WeChat%20%2B%20QQ-10B981?style=for-the-badge&logo=openapiinitiative&logoColor=white" alt="OpenAPI" />
   </a>
   <a href="./docs/SDK.md">
     <img src="https://img.shields.io/badge/SDK-TS%20%7C%20Python%20%7C%20Go%20%7C%20PHP%20%7C%20Java-6366F1?style=for-the-badge" alt="Multi-language SDK" />
@@ -33,6 +36,7 @@
 
 <p>
   <a href="./README.md">简体中文</a> · <strong>English</strong> ·
+  <a href="https://suanju.github.io/wxcheck/" target="_blank">GitHub Pages</a> ·
   <a href="https://wxcheck.it.com/" target="_blank">Try Online</a> ·
   <a href="./docs/API.md">API Reference (ZH)</a> ·
   <a href="./docs/SDK.md">SDK Examples</a> ·
@@ -43,84 +47,116 @@
 <br />
 
 <a href="https://wxcheck.it.com/" target="_blank">
-  <img src="./assets/og-cover.png" alt="WeChat Link Guard Banner" width="100%" />
+  <img src="./assets/og-cover.png" alt="WeChat & QQ Link Guard Banner" width="100%" />
 </a>
 
 </div>
 
 ---
 
-## 🌐 Live Online Service
+> 🆕 **Major Brand & Platform Upgrade**: Formerly *WeChat Link Guard*, the platform has upgraded to **WeChat & QQ Link Guard (`微安腾讯域名检测`)** — adding **zero-click QQ URL risk detection**, **parallel WeChat + QQ multi-platform checks**, a dedicated **QQ Risk Showcase**, and a live **GitHub Pages documentation portal**. One API Key and quota pool powers both platforms with automatic quota refunds on failed sub-checks.
 
-No self-hosting required — test any URL immediately in your browser or claim a **free 50-request trial API key** in one click:
+---
+
+## 🌐 Live Online Service & Documentation
+
+No self-hosting required — test any URL across WeChat, QQ, or both simultaneously in your browser, or claim a **free 50-request trial API key** in one click:
 
 | Entry | URL | Description |
 | :--- | :--- | :--- |
-| **Primary Portal** | **[https://wxcheck.it.com/](https://wxcheck.it.com/)** | Login-free online URL checker, instant free 50-quota trial API Key, OpenAPI docs & SDKs |
+| **Primary Portal** | **[https://wxcheck.it.com/](https://wxcheck.it.com/)** | Login-free WeChat / QQ / dual-platform online URL checker, free 50-quota trial API Key, OpenAPI docs & SDKs |
 | **Backup Domain** | **[https://wxcheck.xisb.cn/](https://wxcheck.xisb.cn/)** | Identical mirror endpoint for redundancy |
-| **Risk UI Showcase** | [https://wxcheck.it.com/risk-showcase](https://wxcheck.it.com/risk-showcase) | Interactive preview of all 4 WeChat in-app browser risk screens & JSON mappings |
-| **Domain API Guide** | [https://wxcheck.it.com/wechat-domain-api](https://wxcheck.it.com/wechat-domain-api) | Batch domain patrol & automatic failover architecture |
+| **GitHub Pages Site** | **[https://suanju.github.io/wxcheck/](https://suanju.github.io/wxcheck/)** | Interactive bilingual showcase, WeChat vs. QQ matrix, and quick-copy API/SDK docs |
+| **WeChat Risk Showcase** | [https://wxcheck.it.com/risk-showcase](https://wxcheck.it.com/risk-showcase) | Interactive preview of all 4 WeChat in-app browser risk screens & JSON mappings |
+| **QQ Risk Showcase (New)** | [https://wxcheck.it.com/qq-risk-showcase](https://wxcheck.it.com/qq-risk-showcase) | Interactive preview of QQ `c.pc.qq.com` interstitials (`code2=11/15`, `subeviltype=2821`, `middlem`/`middlect`) & WeChat vs. QQ comparison |
+| **Domain API Guide** | [https://wxcheck.it.com/wechat-domain-api](https://wxcheck.it.com/wechat-domain-api) | Dual-platform batch domain patrol & automatic failover architecture |
 | **Appeal & Recovery** | [https://wxcheck.it.com/wechat-link-appeal](https://wxcheck.it.com/wechat-link-appeal) | Troubleshooting blocked pages and submitting official `weixin110` appeals |
-| **FAQ** | [https://wxcheck.it.com/faq](https://wxcheck.it.com/faq) | Common questions about detection accuracy, batch limits, caching, and appeals |
+| **FAQ & Sitemap** | [https://wxcheck.it.com/faq](https://wxcheck.it.com/faq) · [Sitemap](https://wxcheck.it.com/sitemap) | Dual-platform detection FAQ, quota refund mechanics, HTML sitemap & `/llms.txt` |
 
 ---
 
 ## ✨ Key Highlights
 
-A website returning `HTTP 200` in standard browsers can still be blocked inside WeChat's in-app browser with a red stop screen, a warning prompt, or a copy-to-browser restriction. **WeChat Link Guard (`wxcheck`)** solves this with:
+A website returning `HTTP 200` in standard browsers can still be blocked inside WeChat or QQ with a red stop page, an unfiled ICP warning, or a copy-to-browser restriction — and **WeChat and QQ maintain independent risk policies**, meaning a URL can pass on one platform while being blocked on the other.
 
-- **Real Protocol-Level Verdicts**: Directly reflects WeChat's server-side URL risk decision — no brittle UI automation, no message sending, no screenshots, and no OCR.
-- **4-State Precision Classification**:
+**WeChat & QQ Link Guard (`wxcheck`)** solves this with:
+
+- **Dual-Platform Real Protocol Verdicts**: Directly reflects server-side URL risk decisions for both **WeChat** and **QQ** — zero-click, no message sending, no UI automation, no screenshots, and no OCR.
+- **Unified Multi-Platform OpenAPI (`platform` parameter)**:
+  - Omit `platform` (or pass `"wechat"`) for WeChat detection (100% backward compatible).
+  - Pass `"platform": "qq"` for zero-click QQ detection with native batch RPC speed.
+  - Pass `"platform": ["wechat", "qq"]` to query both platforms in parallel and receive `summary.highest_level` alongside per-platform verdicts.
+- **WeChat 4-State Precision Classification**:
   - `PASS` — Opens normally inside WeChat WebView without interception.
-  - `BLOCKED` — Red warning stop screen ("Access to this webpage has been stopped").
+  - `BLOCKED` — Red warning stop screen (`已停止访问该网页`) with `title`, `desc`, `block_type`, and `appeal` parsed from `weixin110.qq.com`.
   - `WARNING` — Intermediate security warning requiring users to tap "Continue".
-  - `COPY` — Blocked from in-app loading; prompts users to long-press and copy the URL into an external browser.
-- **Structured `weixin110` Metadata Extraction**: Asynchronously fetches and parses official block page `title`, `desc` (violation reason), `block_type` code, and `appeal` URL — with graceful degradation (`HTTP 200` + `copy_status: "FETCH_FAILED"`) if the upstream copy page hiccups.
-- **Sub-Second Latency & Batch Deduplication**: Typical uncached latency is **200–450 ms** (sub-millisecond on short-TTL cache hits). `POST /v1/check/batch` accepts up to **50 URLs per request** with built-in Singleflight deduplication, strict index ordering, and partial-success resilience.
-- **Zero-Dependency SDK Snippets**: Ready-to-use clients for **TypeScript (Node.js)**, **Python**, **Go**, **PHP**, and **Java**.
+  - `COPY` — Prompts users to long-press and copy the URL into an external browser.
+- **QQ Interstitial Classification (`c.pc.qq.com` + `platform_meta`)**:
+  - `PASS` (`code1=0, code2=11`, `NO_TIP`) — Direct open with no interstitial.
+  - `WARNING` (`code2=15`, `MIDDLE_PAGE`) — Distinguishes `middlem.html` (user-reported risk), `subeviltype=2821` (missing ICP filing), and `middlect.html?iscontinue=1` (unknown safety, continue allowed).
+  - `COPY` (`code2=15`, `middlect.html` without `iscontinue=1`) — Disables "Continue" and forces copy-to-browser opening.
+- **Shared Quota + Automatic Failure Refund**: One API Key covers both WeChat and QQ. Billing is strictly `URLs × platforms`, and any failed platform or task automatically refunds its pre-deducted quota (immediately reflected in `X-Quota-Remaining`).
+- **Sub-Second Latency, Batch Deduplication & 5-Language SDKs**: Singleflight deduplication, short-TTL caching, native QQ batch RPC, and zero/light-dependency SDKs for **TypeScript**, **Python**, **Go**, **PHP**, and **Java**.
 
 ---
 
 ## ⚡ Quick Start (30 Seconds)
 
 1. Visit **[https://wxcheck.it.com/](https://wxcheck.it.com/)** and click **Free 50-Quota Trial API Key** (`免费领取 50 次 API Key`).
-2. Call `POST /v1/check`:
+2. Call `POST /v1/check` for WeChat (default), QQ (`"platform": "qq"`), or both in parallel (`"platform": ["wechat", "qq"]`):
 
 ```bash
+# Parallel WeChat + QQ check in a single request
 curl -X POST "https://wxcheck.it.com/v1/check" \
   -H "Content-Type: application/json" \
   -H "X-API-Key: wxg_your_api_key_here" \
   -d '{
-    "url": "http://hrygjiv.cn",
+    "url": "https://api.sanhaijing.top/",
+    "platform": ["wechat", "qq"],
     "fetch_copy": true,
-    "timeout_ms": 5000
+    "timeout_ms": 10000
   }'
 ```
 
-**Example Response (`BLOCKED`):**
+**Example Response (`mode: "multi"`):**
 
 ```json
 {
   "ok": true,
-  "trace_id": "2c8d64f1-109a-41b3-b64d-7f8a1e4290cc",
+  "trace_id": "multi-20261224-001",
   "data": {
-    "url": "http://hrygjiv.cn",
-    "domain": "hrygjiv.cn",
-    "verdict": "BLOCKED",
-    "level": "BLOCKED",
-    "level_cn": "已停止访问",
-    "type": "block",
-    "title": "已停止访问该网页",
-    "desc": "网页包含游戏、互动测试内容，为维护绿色上网环境，已停止访问。",
-    "block_type": "41",
-    "appeal": "https://weixin110.qq.com/security/url/newreadtemplate?...",
-    "copy_status": "OK",
-    "cache_hit": false,
-    "latency_ms": {
-      "total": 412,
-      "queue": 3,
-      "a8key": 268,
-      "fetch_copy": 141
+    "mode": "multi",
+    "url": "https://api.sanhaijing.top/",
+    "domain": "api.sanhaijing.top",
+    "platforms": ["wechat", "qq"],
+    "summary": {
+      "total": 2,
+      "succeeded": 2,
+      "failed": 0,
+      "highest_level": "WARNING"
+    },
+    "results": {
+      "wechat": {
+        "ok": true,
+        "data": { "platform": "wechat", "verdict": "PASS", "level": "PASS", "level_cn": "正常" }
+      },
+      "qq": {
+        "ok": true,
+        "data": {
+          "platform": "qq",
+          "verdict": "BLOCKED",
+          "level": "WARNING",
+          "level_cn": "风险拦截提示",
+          "title": "温馨提醒",
+          "desc": "该网站未完成ICP备案，无法确认其安全性，如要继续访问，请注意保护个人信息。",
+          "platform_meta": {
+            "state": "MIDDLE_PAGE",
+            "code1": 0,
+            "code2": 15,
+            "params": { "subeviltype": "2821" }
+          }
+        }
+      }
     }
   }
 }
@@ -130,11 +166,12 @@ curl -X POST "https://wxcheck.it.com/v1/check" \
 
 | Method | Path | Purpose |
 | :---: | :--- | :--- |
-| `POST` | `/v1/check` | Check a single `http(s)` URL with optional `fetch_copy`, `timeout_ms`, and `no_cache` |
-| `POST` | `/v1/check/batch` | Batch check up to 50 URLs with in-batch deduplication & order-preserving output |
-| `GET` | `/v1/status` | Service health & availability summary for monitoring integrations |
+| `POST` | `/v1/check` | Check a single `http(s)` URL on `"wechat"` (default), `"qq"`, or `["wechat","qq"]` |
+| `POST` | `/v1/check/batch` | Batch check up to 50 URLs (or native batch RPC for QQ) with Singleflight dedup, order preservation & partial-failure quota refund |
+| `GET` | `/v1/status` | Cluster health, `supported_platforms`, and per-platform (`wechat` / `qq`) node availability summary |
 
-For full parameter schemas, HTTP status codes, rate-limit headers, and multi-language SDKs, see:
+For full parameter schemas, QQ `platform_meta` definitions, HTTP status codes, rate-limit headers, and multi-language SDKs, see:
+- [GitHub Pages Interactive Docs](https://suanju.github.io/wxcheck/)
 - [docs/API.md](./docs/API.md)
 - [docs/SDK.md](./docs/SDK.md)
 - [docs/USE_CASES.md](./docs/USE_CASES.md)
@@ -151,4 +188,4 @@ For full parameter schemas, HTTP status codes, rate-limit headers, and multi-lan
 
 ## ⚖️ Compliance & Disclaimer
 
-This public repository hosts the documentation, API specification, and client SDK examples for **WeChat Link Guard (`wxcheck`)**. The service is strictly intended for legitimate website availability monitoring, domain compliance verification, and operational alerting. Any unlawful or abusive usage is strictly prohibited.
+This public repository hosts the documentation, GitHub Pages site, API specification, and client SDK examples for **WeChat & QQ Link Guard (`微安腾讯域名检测`)**. The service is strictly intended for legitimate website availability monitoring, domain compliance verification, and operational alerting. Any unlawful or abusive usage is strictly prohibited.

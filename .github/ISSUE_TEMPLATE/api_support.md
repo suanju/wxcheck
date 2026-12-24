@@ -1,6 +1,6 @@
 ---
 name: API 接入咨询与问题反馈
-about: 反馈线上检测服务异常、API 对接疑问或 SDK 使用问题
+about: 反馈微信 / QQ 线上检测服务异常、API 对接疑问或 SDK 使用问题
 title: "[API] "
 labels: support
 assignees: ""
@@ -8,7 +8,13 @@ assignees: ""
 
 > ⚠️ **安全提醒**：请勿在 Issue 中粘贴你的真实 `X-API-Key` 或任何私密业务凭证！
 
-### 1. 使用的端点与方式
+### 1. 使用的平台与端点
+**检测平台：**
+- [ ] 微信（`platform: "wechat"` / 默认）
+- [ ] QQ（`platform: "qq"`）
+- [ ] 微信 + QQ 多平台并行（`platform: ["wechat", "qq"]`）
+
+**调用方式：**
 - [ ] 在线网页检测（`https://wxcheck.it.com/`）
 - [ ] `POST /v1/check`
 - [ ] `POST /v1/check/batch`

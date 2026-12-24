@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://suanju.github.io/wxcheck/sitemap.xml

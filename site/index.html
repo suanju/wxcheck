@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>微安腾讯域名检测 (wxcheck) — 微信与 QQ 双平台实时链接风控检测与 OpenAPI</title>
+  <meta name="description" content="微安腾讯域名检测（WeChat & QQ Link Guard）基于微信与 QQ 底层真实协议，提供毫秒级双平台链接风控检测、红标/蓝标/QQ安全中心中间页/未备案2821/复制限制识别与统一 OpenAPI 和 5 语言 SDK。" />
+  <meta name="keywords" content="微安腾讯域名检测,微信风控,QQ风控,微信链接检测,QQ链接检测,QQ域名检测,weixin110,c.pc.qq.com,subeviltype 2821,微信防封API,wxcheck" />
+  <link rel="canonical" href="https://suanju.github.io/wxcheck/" />
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="微安腾讯域名检测 (wxcheck) — 微信与 QQ 双平台实时链接风控检测" />
+  <meta property="og:description" content="零点击、不发消息、无截图 OCR，毫秒级识别微信红标/蓝标/长按复制与 QQ 安全中心中间页/未备案 2821/复制限制，统一 OpenAPI 与 5 语言 SDK。" />
+  <meta property="og:url" content="https://suanju.github.io/wxcheck/" />
+  <meta property="og:image" content="https://suanju.github.io/wxcheck/assets/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="微安腾讯域名检测 · WeChat & QQ Link Guard (wxcheck)" />
+  <meta name="twitter:description" content="Real-time WeChat & QQ dual-platform URL risk & domain block detection with unified REST OpenAPI and 5-language SDKs." />
+  <meta name="twitter:image" content="https://suanju.github.io/wxcheck/assets/og-cover.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('wxcheck_pages_theme');
+        var theme = saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "微安腾讯域名检测 (WeChat & QQ Link Guard)",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web, REST API",
+    "url": "https://wxcheck.it.com/",
+    "sameAs": [
+      "https://github.com/suanju/wxcheck",
+      "https://wxcheck.xisb.cn/"
+    ],
+    "description": "面向企业与开发者的微信与 QQ 双平台实时链接风控与域名拦截检测平台，支持单条、批量与双平台并行 OpenAPI。",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "CNY",
+      "description": "免登录在线体验及一键免费领取 50 次试用 API Key"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <img src="./assets/logo.svg" alt="微安腾讯域名检测 Logo" />
+        <span>
+          <span data-i18n="brandName">微安腾讯域名检测</span>
+          <span class="brand-sub">WeChat &amp; QQ Link Guard · wxcheck</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#features" data-i18n="navFeatures">核心优势</a>
+        <a href="#showcase" data-i18n="navShowcase">双平台风控展示</a>
+        <a href="#comparison" data-i18n="navComparison">微信 vs QQ</a>
+        <a href="#api" data-i18n="navApi">OpenAPI 文档</a>
+        <a href="#sdk" data-i18n="navSdk">5 语言 SDK</a>
+        <a href="#faq" data-i18n="navFaq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="langToggle" class="icon-btn" type="button" title="切换中英文">EN / 中文</button>
+        <button id="themeToggle" class="icon-btn" type="button" title="切换亮暗主题">☀ / ☾</button>
+        <a class="btn btn-primary btn-sm" href="https://wxcheck.it.com/" target="_blank" rel="noopener" data-i18n="navTry">在线体验 →</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="status-pill">
+            <span class="dot wx"></span>
+            <span class="dot qq"></span>
+            <span data-i18n="heroBadge">微信 · QQ 双平台真实协议裁决 · 毫秒级返回</span>
+          </div>
+
+          <h1>
+            <span class="gradient-text" data-i18n="heroTitle">微安腾讯域名检测</span>
+          </h1>
+
+          <p class="hero-lead" data-i18n="heroLead">
+            零点击、不发消息、无截图 OCR。直连微信与 QQ 官方安全裁决链路，毫秒级识别微信红标停止访问、蓝标提示、长按复制与 QQ 安全中心中间页（举报风险 / 未备案 2821 / 复制访问），提供统一 OpenAPI 与 5 语言 SDK。
+          </p>
+
+          <div class="upgrade-banner" data-i18n="upgradeBanner">
+            <strong>🆕 全新品牌与能力升级：</strong>原「微安微信域名检测」已升级为 <strong>微安腾讯域名检测</strong>，正式新增 <strong>QQ 零点击链接检测</strong> 与 <strong>微信 + QQ 双平台并行联检</strong>。同一 API Key 共享配额，失败子任务自动退次！
+          </div>
+
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="https://wxcheck.it.com/" target="_blank" rel="noopener" data-i18n="ctaPrimary">免费在线检测 &amp; 领 50 次 API Key</a>
+            <a class="btn btn-secondary" href="https://wxcheck.xisb.cn/" target="_blank" rel="noopener" data-i18n="ctaMirror">备用域名入口</a>
+            <a class="btn btn-secondary" href="https://github.com/suanju/wxcheck" target="_blank" rel="noopener" data-i18n="ctaGithub">GitHub 仓库</a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-card">
+              <div class="stat-val">WeChat + QQ</div>
+              <div class="stat-lbl" data-i18n="stat1">双平台统一接口</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val">150~450ms</div>
+              <div class="stat-lbl" data-i18n="stat2">毫秒级协议裁决</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val">50 次免费</div>
+              <div class="stat-lbl" data-i18n="stat3">免注册即领试用 Key</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val">100% 退次</div>
+              <div class="stat-lbl" data-i18n="stat4">失败平台自动返还</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="banner-wrap">
+            <img src="./assets/og-cover.png" alt="微安腾讯域名检测双平台封面图" width="1200" height="630" />
+          </div>
+          <div class="quick-links-bar">
+            <a class="quick-link-pill" href="https://wxcheck.it.com/risk-showcase" target="_blank" rel="noopener">
+              <span>🟢 <span data-i18n="qlWx">微信风控展示</span></span>
+              <span class="sub">/risk-showcase →</span>
+            </a>
+            <a class="quick-link-pill" href="https://wxcheck.it.com/qq-risk-showcase" target="_blank" rel="noopener">
+              <span>🔵 <span data-i18n="qlQq">QQ风控展示（新）</span></span>
+              <span class="sub">/qq-risk-showcase →</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Features -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-eyebrow">DUAL-PLATFORM ARCHITECTURE</div>
+            <h2 class="section-title" data-i18n="featTitle">为什么选择微安腾讯域名检测？</h2>
+            <p class="section-desc" data-i18n="featDesc">网站返回 HTTP 200 不代表在微信与 QQ 内能正常打开，且双端拦截策略相互独立。一次接入即可同时守护微信与 QQ 流量入口。</p>
+          </div>
+        </div>
+
+        <div class="feature-grid">
+          <article class="card feature-card">
+            <span class="feature-badge wx">WECHAT · weixin110</span>
+            <h3 data-i18n="f1Title">微信四态精准裁决与文案解析</h3>
+            <p data-i18n="f1Desc">精准识别 PASS / BLOCKED（红标停止访问）/ WARNING（蓝标提示）/ COPY（长按复制），异步解析 weixin110 官方 title、desc、block_type 与 appeal 申诉入口。</p>
+          </article>
+
+          <article class="card feature-card">
+            <span class="feature-badge qq">QQ NT · c.pc.qq.com</span>
+            <h3 data-i18n="f2Title">QQ 零点击中间页与未备案 2821 识别</h3>
+            <p data-i18n="f2Desc">直连 QQ 安全裁决协议，精准区分 code2=11 正常放行与 code2=15 中间页（middlem 举报风险、subeviltype=2821 未备案提醒、middlect 复制限制），底层原生批量 RPC 极速返回。</p>
+          </article>
+
+          <article class="card feature-card">
+            <span class="feature-badge">platform=["wechat","qq"]</span>
+            <h3 data-i18n="f3Title">单接口并行联检 · 100% 向后兼容</h3>
+            <p data-i18n="f3Desc">旧接口无需改代码（省略 platform 默认微信）；传 "qq" 查 QQ；传 ["wechat","qq"] 一次请求并行返回双端明细与 highest_level 最高风险汇总。</p>
+          </article>
+
+          <article class="card feature-card">
+            <span class="feature-badge wx">SHARED QUOTA · AUTO REFUND</span>
+            <h3 data-i18n="f4Title">共享 API Key 配额 · 失败精确退次</h3>
+            <p data-i18n="f4Desc">微信与 QQ 共用一套密钥与余额，按 URL × 平台数计次；任意平台超时或节点异常均自动退还对应失败次数，X-Quota-Remaining 响应头实时回滚。</p>
+          </article>
+
+          <article class="card feature-card">
+            <span class="feature-badge qq">SINGLEFLIGHT · SHORT TTL</span>
+            <h3 data-i18n="f5Title">高并发批内去重与穿透复检</h3>
+            <p data-i18n="f5Desc">POST /v1/check/batch 支持批量去重与严格按 index 保序返回；申诉解封或切流复核时传入 no_cache: true 即可穿透缓存直击实时协议结果。</p>
+          </article>
+
+          <article class="card feature-card">
+            <span class="feature-badge">TS · PY · GO · PHP · JAVA</span>
+            <h3 data-i18n="f6Title">五语言零/轻依赖开箱即用 SDK</h3>
+            <p data-i18n="f6Desc">提供标准 RESTful JSON 契约与 5 语言客户端封装，原生支持多平台参数与自动切流巡检闭环，5 分钟完成企业级系统集成。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Dual-Platform Risk Showcase -->
+    <section id="showcase" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-eyebrow">INTERACTIVE RISK SHOWCASE</div>
+            <h2 class="section-title" data-i18n="scTitle">双平台风控界面与 JSON 响应交互对照</h2>
+            <p class="section-desc" data-i18n="scDesc">切换微信与 QQ 平台并点击不同风控状态，直观预览客户端拦截表现与对应的 POST /v1/check 标准化 JSON 报文。</p>
+          </div>
+          <div class="seg-group" role="tablist" aria-label="切换风控展示平台">
+            <button class="seg-btn wx-tab active" data-sc-platform="wechat" type="button">🟢 微信风控 (4 态)</button>
+            <button class="seg-btn qq-tab" data-sc-platform="qq" type="button">🔵 QQ 风控 (4 态 · 新增)</button>
+          </div>
+        </div>
+
+        <div id="stateChips" class="state-chips"></div>
+
+        <div class="showcase-grid">
+          <div class="phone-mock">
+            <div class="phone-topbar">
+              <span id="mockEnvLabel">微信内置浏览器 · weixin110</span>
+              <span id="mockUrl" class="phone-url">https://www.bing.com</span>
+            </div>
+            <div class="phone-body">
+              <div id="mockIcon" class="mock-icon pass">✓</div>
+              <div id="mockTitle" class="mock-title">正常访问，无拦截</div>
+              <p id="mockDesc" class="mock-desc"></p>
+              <div id="mockTags" class="mock-tags"></div>
+            </div>
+            <div class="mock-meta">
+              <strong>建议处置：</strong><span id="mockAdvice"></span>
+            </div>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-header">
+              <span class="code-title">
+                <span class="method-pill">200 OK</span>
+                <span id="showcaseJsonFilename">wechat-blocked.json</span>
+              </span>
+              <button class="copy-btn" data-copy-target="showcaseJsonCode" type="button">复制 JSON</button>
+            </div>
+            <pre><code id="showcaseJsonCode"></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WeChat vs QQ Comparison -->
+    <section id="comparison" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-eyebrow">WECHAT VS QQ MATRIX</div>
+            <h2 class="section-title" data-i18n="cmpTitle">微信风控 vs QQ 风控核心机制对照</h2>
+            <p class="section-desc" data-i18n="cmpDesc">同一链接在微信与 QQ 生态中的裁决规则相互独立，推荐使用 platform: ["wechat", "qq"] 一次并行获取双端真实状态。</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="https://wxcheck.it.com/qq-risk-showcase#qq-vs-wechat" target="_blank" rel="noopener">前往在线对比页 →</a>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 18%;">对比维度</th>
+                <th style="width: 41%; color: var(--wx);">🟢 微信风控（WeChat · weixin110）</th>
+                <th style="width: 41%; color: var(--qq);">🔵 QQ 风控（QQ NT · c.pc.qq.com）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>官方拦截页域名</strong></td>
+                <td><code class="code-inline">weixin110.qq.com</code>（newredirectconfirmcgi 等）</td>
+                <td><code class="code-inline">c.pc.qq.com</code>（middlem.html / middlect.html）</td>
+              </tr>
+              <tr>
+                <td><strong>核心协议字段</strong></td>
+                <td><code class="code-inline">cgiData.type</code>（block / warn / copy）+ <code class="code-inline">block_type</code></td>
+                <td><code class="code-inline">code1 / code2</code>（11=NO_TIP，15=MIDDLE_PAGE）+ <code class="code-inline">subeviltype</code> / <code class="code-inline">iscontinue</code></td>
+              </tr>
+              <tr>
+                <td><strong>终端表现四态</strong></td>
+                <td>PASS 正常、BLOCKED 红标停止访问、WARNING 蓝标提示、COPY 长按复制</td>
+                <td>PASS 正常直开、WARNING 举报/诱导提示、WARNING 未备案（2821）、COPY 复制访问</td>
+              </tr>
+              <tr>
+                <td><strong>双端差异特征</strong></td>
+                <td>微信红标封禁时 QQ 可能仅提示未备案，或反之微信正常而 QQ 弹安全中间页</td>
+                <td>未备案域名或新后缀（.top/.xyz 等）在 QQ 侧更易命中 <code class="code-inline">subeviltype=2821</code></td>
+              </tr>
+              <tr>
+                <td><strong>批量探测能力</strong></td>
+                <td>并发池 + Singleflight 批内去重，默认 50 条/批严格保序</td>
+                <td>原生批量协议 RPC，单批百条 URL 毫秒级返回，极适合全量域名巡检</td>
+              </tr>
+              <tr>
+                <td><strong>OpenAPI 调用</strong></td>
+                <td><code class="code-inline">POST /v1/check</code> 省略 platform 默认 <code class="code-inline">"wechat"</code></td>
+                <td>同一密钥传 <code class="code-inline">"platform": "qq"</code> 或 <code class="code-inline">["wechat", "qq"]</code> 并行检测</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- OpenAPI Quick Reference -->
+    <section id="api" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-eyebrow">UNIFIED RESTFUL OPENAPI</div>
+            <h2 class="section-title" data-i18n="apiTitle">统一开放 API 快速接入（WeChat + QQ）</h2>
+            <p class="section-desc" data-i18n="apiDesc">所有接口支持 X-API-Key 或 Authorization: Bearer 鉴权，切换下方平台模式即可复制对应 cURL 请求与响应示例。</p>
+          </div>
+          <div class="seg-group" role="tablist" aria-label="切换 API 平台模式">
+            <button class="seg-btn wx-tab active" data-api-mode="wechat" type="button">微信默认 (wechat)</button>
+            <button class="seg-btn qq-tab" data-api-mode="qq" type="button">QQ 检测 (qq)</button>
+            <button class="seg-btn" data-api-mode="multi" type="button">微信 + QQ 并行</button>
+          </div>
+        </div>
+
+        <div class="api-grid">
+          <div class="code-panel">
+            <div class="code-header">
+              <span class="code-title">
+                <span class="method-pill">POST</span>
+                <span id="apiReqTitle">/v1/check · 请求示例</span>
+              </span>
+              <button class="copy-btn" data-copy-target="apiReqCode" type="button">复制 cURL</button>
+            </div>
+            <pre><code id="apiReqCode"></code></pre>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-header">
+              <span class="code-title">
+                <span class="method-pill get">JSON</span>
+                <span id="apiResTitle">响应结构示例</span>
+              </span>
+              <button class="copy-btn" data-copy-target="apiResCode" type="button">复制 JSON</button>
+            </div>
+            <pre><code id="apiResCode"></code></pre>
+          </div>
+        </div>
+
+        <div class="quota-callout">
+          <div>
+            <strong>1. 统一 API Key 与共享配额</strong>
+            <span>同一密钥同时支持微信、QQ 与多平台联检，无需多套账户，免费试用 Key 默认含 50 次额度。</span>
+          </div>
+          <div>
+            <strong>2. 透明计次（URL × 平台数）</strong>
+            <span>单平台计 1 次；传入 <code class="code-inline">["wechat","qq"]</code> 预扣 2 次；批量接口按实际有效子任务扣减。</span>
+          </div>
+          <div>
+            <strong>3. 失败自动精确退还</strong>
+            <span>任意平台超时、离线或返回 <code class="code-inline">UNKNOWN</code> 时自动退还失败次数，<code class="code-inline">X-Quota-Remaining</code> 实时回滚。</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multi-language SDKs -->
+    <section id="sdk" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-eyebrow">MULTI-LANGUAGE SDKS</div>
+            <h2 class="section-title" data-i18n="sdkTitle">5 语言双平台客户端 SDK（零 / 轻依赖）</h2>
+            <p class="section-desc" data-i18n="sdkDesc">开箱即用，支持自由切换 platform="wechat" / "qq" / ["wechat","qq"]。完整工程示例与定时切流脚本请见 GitHub docs/SDK.md。</p>
+          </div>
+          <div class="seg-group" role="tablist" aria-label="切换编程语言">
+            <button class="seg-btn active" data-sdk-lang="ts" type="button">TypeScript</button>
+            <button class="seg-btn" data-sdk-lang="py" type="button">Python</button>
+            <button class="seg-btn" data-sdk-lang="go" type="button">Go</button>
+            <button class="seg-btn" data-sdk-lang="php" type="button">PHP</button>
+            <button class="seg-btn" data-sdk-lang="java" type="button">Java</button>
+          </div>
+        </div>
+
+        <div class="code-panel">
+          <div class="code-header">
+            <span class="code-title">
+              <span class="method-pill get" id="sdkBadge">Node 18+ Fetch</span>
+              <span id="sdkFilename">link_guard_client.ts</span>
+            </span>
+            <button class="copy-btn" data-copy-target="sdkCode" type="button">复制代码</button>
+          </div>
+          <pre><code id="sdkCode"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portal & Docs Directory -->
+    <section id="portal-links" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-eyebrow">ONLINE SERVICES &amp; DOCS</div>
+            <h2 class="section-title" data-i18n="dirTitle">官方线上服务与完整文档导航</h2>
+            <p class="section-desc" data-i18n="dirDesc">主站与备用域名实时同源同步，涵盖在线工具、双平台风控专题与 GitHub Markdown 技术文档。</p>
+          </div>
+        </div>
+
+        <div class="portal-grid">
+          <a class="portal-card" href="https://wxcheck.it.com/" target="_blank" rel="noopener">
+            <div>
+              <h3>🏠 官方主站 · 双平台在线检测</h3>
+              <p>免登录检测微信 / QQ / 双平台链接，一键领取 50 次免费试用 API Key。</p>
+            </div>
+            <span class="portal-url">https://wxcheck.it.com/ →</span>
+          </a>
+
+          <a class="portal-card" href="https://wxcheck.xisb.cn/" target="_blank" rel="noopener">
+            <div>
+              <h3>🔄 备用域名入口</h3>
+              <p>与主站同源同步，适用于主域名线路波动时的直达备用入口与 API 容灾地址。</p>
+            </div>
+            <span class="portal-url">https://wxcheck.xisb.cn/ →</span>
+          </a>
+
+          <a class="portal-card" href="https://wxcheck.it.com/qq-risk-showcase" target="_blank" rel="noopener">
+            <div>
+              <h3>🔵 QQ 风控展示专题（新增）</h3>
+              <p>高保真还原 QQ code2=11/15、middlem、未备案 2821 与 middlect 复制限制界面。</p>
+            </div>
+            <span class="portal-url">/qq-risk-showcase →</span>
+          </a>
+
+          <a class="portal-card" href="https://wxcheck.it.com/risk-showcase" target="_blank" rel="noopener">
+            <div>
+              <h3>🟢 微信风控展示专题</h3>
+              <p>完整对照微信 PASS / BLOCKED / WARNING / COPY 四态页面与 weixin110 分类矩阵。</p>
+            </div>
+            <span class="portal-url">/risk-showcase →</span>
+          </a>
+
+          <a class="portal-card" href="https://wxcheck.it.com/wechat-domain-api" target="_blank" rel="noopener">
+            <div>
+              <h3>⚡ 域名防封 API 与切流方案</h3>
+              <p>多落地域名池定时批量巡检、告警通知与短链网关秒级故障自动切流最佳实践。</p>
+            </div>
+            <span class="portal-url">/wechat-domain-api →</span>
+          </a>
+
+          <a class="portal-card" href="https://github.com/suanju/wxcheck/blob/main/docs/API.md" target="_blank" rel="noopener">
+            <div>
+              <h3>📘 GitHub 完整技术文档库</h3>
+              <p>查看完整 OpenAPI 规范、5 语言 SDK 工程代码、渠道避坑手册与申诉恢复 SOP。</p>
+            </div>
+            <span class="portal-url">github.com/suanju/wxcheck/docs →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-eyebrow">FREQUENTLY ASKED QUESTIONS</div>
+            <h2 class="section-title" data-i18n="faqTitle">常见问题解答（FAQ）</h2>
+            <p class="section-desc" data-i18n="faqDesc">覆盖品牌升级兼容性、QQ 中间页状态码含义、共享配额退次机制与申诉解封复检要点。</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="https://wxcheck.it.com/faq" target="_blank" rel="noopener">查看全站 FAQ →</a>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>升级为「微安腾讯域名检测」后，旧的微信 API 代码需要改吗？</summary>
+            <div class="faq-body">完全不需要。<code>POST /v1/check</code> 与 <code>POST /v1/check/batch</code> 在不传 <code>platform</code> 参数时仍默认检测微信（<code>"wechat"</code>），100% 向后兼容；如需检测 QQ 或双平台并查，只需新增 <code>"platform": "qq"</code> 或 <code>["wechat", "qq"]</code>。</div>
+          </details>
+
+          <details class="faq-item" open>
+            <summary>QQ 检测中的 code2=11、code2=15 和 subeviltype=2821 是什么意思？</summary>
+            <div class="faq-body"><code>code1=0, code2=11</code>（NO_TIP）表示 QQ 内正常直开（归一化为 <code>PASS</code>）；<code>code2=15</code>（MIDDLE_PAGE）表示触发 <code>c.pc.qq.com</code> 中间页，其中 <code>subeviltype=2821</code> 为未完成 ICP 备案提醒，<code>middlect.html</code>（无 <code>iscontinue=1</code>）为强制复制访问限制（<code>COPY</code>）。</div>
+          </details>
+
+          <details class="faq-item">
+            <summary>同一个 API Key 可以同时查微信和 QQ 吗？失败如何扣费？</summary>
+            <div class="faq-body">可以！微信与 QQ 共享同一套 API Key 与配额池，按 <code>URL 数 × 平台数</code> 扣减。单平台探测异常或多平台联检中某一平台失败时，系统自动精确退还失败次数，响应头 <code>X-Quota-Remaining</code> 会立即反映回滚值。</div>
+          </details>
+
+          <details class="faq-item">
+            <summary>同一个域名在微信和 QQ 的风控结果一致吗？</summary>
+            <div class="faq-body">往往不一致。微信与 QQ 拥有各自独立的风控规则与安全库，常见「微信正常但 QQ 提示未备案 2821」或「微信红标拦截但 QQ 正常」的情况，推荐对同时投放两端的域名使用 <code>platform: ["wechat", "qq"]</code> 并行巡检。</div>
+          </details>
+
+          <details class="faq-item">
+            <summary>检测过程会发微信/QQ 消息或操作客户端窗口吗？</summary>
+            <div class="faq-body">不会。双端均基于零点击底层真实协议裁决，不发消息、不操作 UI、无截图与 OCR，兼具 150~450ms 低延迟与高准确率。</div>
+          </details>
+
+          <details class="faq-item">
+            <summary>如何免费试用？整改申诉后怎么实时复检？</summary>
+            <div class="faq-body">访问 <a href="https://wxcheck.it.com/" target="_blank" rel="noopener" style="color: var(--qq); text-decoration: underline;">wxcheck.it.com</a> 即可免登录在线检测，并一键免费领取 50 次试用 API Key。提交官方申诉后，在接口中传入 <code>"no_cache": true</code> 即可穿透短缓存实时复检是否恢复 <code>PASS</code>。</div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <strong>微安腾讯域名检测 · WeChat &amp; QQ Link Guard (wxcheck)</strong>
+        </div>
+        <div class="footer-links">
+          <a href="https://wxcheck.it.com/" target="_blank" rel="noopener">官方主站</a>
+          <a href="https://wxcheck.xisb.cn/" target="_blank" rel="noopener">备用入口</a>
+          <a href="https://wxcheck.it.com/sitemap" target="_blank" rel="noopener">站点目录地图</a>
+          <a href="https://github.com/suanju/wxcheck" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/suanju/wxcheck/issues" target="_blank" rel="noopener">Issues</a>
+          <a href="https://github.com/suanju/wxcheck/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+        </div>
+      </div>
+      <p class="disclaimer">
+        合规声明：本站为微安腾讯域名检测（wxcheck.it.com）的公开文档与 GitHub Pages 展示页。本服务仅面向合法合规企业及开发者用于自有站点可用性监测、链接安全巡检与合规整改复检，严禁用于任何违法违规或欺诈场景。最终申诉与解封规则以微信网址安全中心（weixin110.qq.com）及腾讯网址安全中心（urlsec.qq.com）审核为准。
+      </p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">已复制到剪贴板</div>
+  <script src="./app.js"></script>
+</body>
+</html>
