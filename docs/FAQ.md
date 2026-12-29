@@ -5,14 +5,13 @@
 
 ---
 
-### Q1：微安为什么升级为「微安腾讯域名检测」？原有微信接口需要改代码吗？
-平台在原有微信链接风控检测能力基础上，全面新增了 **QQ 零点击链接风控检测** 与 **微信 + QQ 多平台并行联检**，因此正式升级为 **微安腾讯域名检测（WeChat & QQ Link Guard）**。  
-**完全无需修改旧代码！** 所有 `/v1/check`、`/v1/check/batch` 请求在不传 `platform` 参数时仍默认检测微信（`"wechat"`），保持 100% 向后兼容；需要检测 QQ 或双平台并查时，只需增加 `"platform": "qq"` 或 `"platform": ["wechat", "qq"]` 即可。
+### Q1：微安升级为「微安腾讯域名检测」并新增 QQ 红页与 `middle_type` 后，旧代码需要改吗？
+**完全无需修改旧代码！** 所有 `/v1/check`、`/v1/check/batch` 请求在不传 `platform` 参数时仍默认检测微信（`"wechat"`），保持 100% 向后兼容；需要检测 QQ 或双平台并查时，只需增加 `"platform": "qq"` 或 `"platform": ["wechat", "qq"]` 即可。QQ 侧返回的统一四级 `level` 与微信完全对齐，并新增了语义清晰的 `middle_type` 字段。
 
 ---
 
 ### Q2：什么是微信与 QQ 链接风控检测？为什么常规 HTTP 监控查不出来？
-微信内置浏览器与 QQ 客户端在打开外部 `http/https` 链接前，都会由各自的安全服务端进行实时风控裁决。即便网站在普通浏览器中返回 `HTTP 200` 一切正常，微信内仍可能展示红标「已停止访问该网页」、蓝标提示或长按复制限制；QQ 内仍可能跳转到 `c.pc.qq.com` 安全中间页提示举报风险、未完成 ICP 备案或强制复制打开。常规 HTTP 探活完全无法感知这一层裁决。
+微信内置浏览器与 QQ 客户端在打开外部 `http/https` 链接前，都会由各自的安全服务端进行实时风控裁决。即便网站在普通浏览器中返回 `HTTP 200` 一切正常，微信内仍可能展示红标「已停止访问该网页」、蓝标提示或长按复制限制；QQ 内仍可能被红页强制阻断（「已停止访问该网页」），或跳转到 `c.pc.qq.com` 安全中间页提示安全风险、未完成 ICP 备案或强制复制打开。常规 HTTP 探活完全无法感知这一层裁决。
 
 ---
 
@@ -26,22 +25,24 @@
 
 ---
 
-### Q4：QQ 检测返回的 `code2=11`、`code2=15` 与 `subeviltype=2821` 分别代表什么？
-在 QQ 真实链接安全裁决协议中（详见 `data.platform_meta`）：
-- **`code1=0, code2=11`（`state="NO_TIP"`）**：无任何拦截中间页，QQ 内可直接打开，平台统一归一化为 **`PASS`（正常）**。
-- **`code1=0, code2=15`（`state="MIDDLE_PAGE"`）**：触发 `c.pc.qq.com` 安全中心中间页，平台按路径与参数细分为：
-  - `middlem.html`（无 2821）→ **`WARNING`**：用户举报/诱导类风险温馨提醒（提供「继续访问」与「站长申述」）。
-  - `middlem.html?subeviltype=2821` → **`WARNING`**：**未完成 ICP 备案提醒**（提示「该网站未完成ICP备案，无法确认其安全性」）。
-  - `middlect.html?iscontinue=1` → **`WARNING`**：安全未知中转确认页（保留「继续访问」按钮）。
-  - `middlect.html`（无 `iscontinue=1`）→ **`COPY`**：强制复制浏览器访问限制（不提供继续访问按钮，需「申请恢复访问」）。
+### Q4：QQ 风控的五大状态是什么？如何通过 `level`、`middle_type` 与 `block_type` 区分？
+QQ 检测结果与微信统一共用 **`PASS` / `BLOCKED` / `WARNING` / `COPY`** 四级标准 `level`，并通过独立语义字段 **`middle_type`** 细分中间页（对外已自动剥离底层协议码，业务方无需再解析原始数值状态码）：
+- **① 正常放行（`level: "PASS"`, `middle_type: null`）**：无任何拦截页或提示，QQ 内可直接打开（`platform_meta.state = "NO_TIP"`）。
+- **② 红页停止访问（`level: "BLOCKED"`, `middle_type: null`）**：最高级硬拦截，显示「已停止访问该网页」且无继续访问按钮，通过 `block_type` 精确细分：
+  - `MIDDLE_FRAUD`：欺诈引流红页（`c.pc.qq.com/middlefraud`）
+  - `MIDDLE_SCAM`：恶意欺诈红页（`/middlescam.html`）
+  - `BLOCKED`：不安全内容红页（`/pc.html`）及禁止分享/禁止下载（`/middlec.html` / `/middled.html`）
+- **③ 安全风险中间页（`level: "WARNING"`, `middle_type: "RISK_TIP"`）**：安全未知中转确认或举报诱导提醒（`/middlect.html?iscontinue=1`、`/urlshare.html`、`/middlea.html`），仍保留「继续访问」按钮。
+- **④ 未完成 ICP 备案提示（`level: "WARNING"`, `middle_type: "ICP_UNFILED"`）**：对应安全中心 `subeviltype=2821`（`block_type: "ICP_UNFILED"`），提示「该网站未完成ICP备案，无法确认其安全性」，提供「终止访问 / 继续访问 / 站长申述」。
+- **⑤ 复制访问限制（`level: "COPY"`, `middle_type: "COPY_ONLY"`）**：隐藏「继续访问」按钮（`/middlem.html`、无 `iscontinue=1` 的 `/middlect.html`、`/middlej.html`），提示使用或复制到外部浏览器打开。
 
-你可以在 [QQ风控展示页](https://wxcheck.it.com/qq-risk-showcase) 完整预览四种 QQ 界面与协议参数对照。
+你可以在 [QQ风控展示页](https://wxcheck.it.com/qq-risk-showcase) 完整预览五类真实 QQ 界面与 JSON 对照。
 
 ---
 
 ### Q5：同一个域名在微信和 QQ 的风控结果会一样吗？可以一次同时检测吗？
-**不一定相同，经常出现一端放行、另一端受限的情况。** 例如很多未备案域名或新后缀域名在微信可能暂时正常，但在 QQ 会立刻触发 `subeviltype=2821` 未备案警示页；或者微信已红标封禁而 QQ 仅提示风险。  
-调用 `POST /v1/check` 或 `POST /v1/check/batch` 时只需传入 `"platform": ["wechat", "qq"]`，即可在一次请求中并行获取双端真实裁决与最高风险汇总（`summary.highest_level`）。
+**不一定相同，经常出现一端放行、另一端受限的情况。** 例如很多未备案域名或新后缀域名在微信可能暂时正常，但在 QQ 会立刻触发 `middle_type: "ICP_UNFILED"` 未备案提醒；或者一端已命中红标/红页 `BLOCKED`，而另一端尚未波及。  
+调用 `POST /v1/check` 或 `POST /v1/check/batch` 时只需传入 `"platform": ["wechat", "qq"]`，即可在一次请求中并行获取双端真实裁决与最高风险汇总（`summary.highest_level`，聚合优先级 `BLOCKED > COPY > WARNING > PASS > UNKNOWN`）。
 
 ---
 
@@ -49,6 +50,7 @@
 **可以，完全共享同一套 API Key 与配额池！**
 - **计次规则**：单平台按 1 次/URL 扣减；多平台数组按 `URL 数量 × 平台数量` 预扣（例如 1 条 URL 同时测微信 + QQ 预扣 2 次）。
 - **失败自动退还**：无论是单平台探测超时/节点离线，还是多平台或批量请求中某一条/某一个平台异常，系统都会**自动精确退还失败部分的预扣次数**，并在响应头 `X-Quota-Remaining` 中实时体现。
+- **随时自助查额**：可随时调用 `GET /v1/key/info` 查看当前套餐类型、剩余次数、有效期与近 7 日调用趋势（**不消耗检测配额**，过期或用尽仍可查）。
 
 ---
 
@@ -60,7 +62,7 @@
 ### Q8：命中拦截时能否获取具体的拦截原因和官方申诉入口？
 **可以。**
 - **微信侧**：当 `fetch_copy` 为 `true`（默认开启）时，平台通过独立异步连接池抓取并解析 `weixin110.qq.com`，结构化返回 `title`、`desc`、`block_type` 与官方 `appeal` 申诉链接；即便上游文案拉取短暂波动，仍优雅降级返 `HTTP 200`（标明 `copy_status: "FETCH_FAILED"`）。
-- **QQ 侧**：协议响应直接自带 `platform_meta`（`jump_url`、`params`、`copy`），零额外请求即可返回官方中文提示文案、按钮与「站长申述 / 申请恢复访问」信息。
+- **QQ 侧**：响应直接返回 `middle_type`、`block_type`、`title`、`desc`、`appeal` 与 `platform_meta`（`state`、`jump_url`、`params`、`copy`），零额外请求即可获取红页/中间页官方中文文案、按钮与「申请恢复访问 / 站长申述」信息。
 
 ---
 
@@ -78,4 +80,4 @@
 
 ### Q11：短缓存会影响申诉解封后的实时复检吗？触发 `429` 限流怎么办？
 - **穿透缓存实时复检**：中心短 TTL 缓存按平台隔离并仅保留数十秒；整改、切流二次复核或申诉解封复检时，只需在请求体中传入 `"no_cache": true` 即可强制执行实时协议探测。
-- **限流与扩容**：命中每分钟限流（`RATE_LIMITED`）或并发限制（`CONCURRENCY_LIMITED`）时，响应体会提供 `error.retryAfterMs`，按该毫秒数退避重试即可；同时可通过响应头 `X-RateLimit-*` / `X-Quota-*` / `X-Concurrency-*` 实时监控余量。如需更高配额、包月并发或定制对接，请访问 **[https://wxcheck.it.com/](https://wxcheck.it.com/)** 点击右下角 **「联系我们」** 咨询。
+- **限流与扩容**：命中每分钟限流（`RATE_LIMITED`）或并发限制（`CONCURRENCY_LIMITED`）时，响应体会提供 `error.retryAfterMs`，按该毫秒数退避重试即可；同时可通过响应头 `X-RateLimit-*` / `X-Quota-*` / `X-Concurrency-*` 或 `GET /v1/key/info` 实时监控余量。如需更高配额、包月并发或定制对接，请访问 **[https://wxcheck.it.com/](https://wxcheck.it.com/)** 点击右下角 **「联系我们」** 咨询。

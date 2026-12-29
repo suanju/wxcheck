@@ -39,9 +39,10 @@ Authorization: Bearer wxg_your_api_key_here
 
 | 方法 | 路径 | 所需权限 (`scope`) | 说明 |
 | :---: | :--- | :---: | :--- |
-| `POST` | `/v1/check` | `check` | 单条链接实时风控检测：默认微信（`"wechat"`），可选 `"qq"` 或 `["wechat", "qq"]` 双平台并行检测 |
+| `POST` | `/v1/check` | `check` | 单条链接实时风控检测：默认微信（`"wechat"`），可选 `"qq"` 或 `["wechat", "qq"]` 双平台并行检测，返回统一四级 `level` 与 QQ 独立 `middle_type` |
 | `POST` | `/v1/check/batch` | `check` | 批量并发检测（默认最多 50 条/批）：支持单平台与双平台数组；QQ 自动走原生批量 RPC，自动去重、严格保序、失败子任务自动退次 |
 | `GET` | `/v1/status` | `status` | 查询全集群及分平台（`supported_platforms`、`platforms.wechat` / `platforms.qq`）可用状态与缓存命中统计 |
+| `GET` | `/v1/key/info` | `key_info` | 查询当前 API Key 套餐模式（包月限并发 / 按次限额）、剩余次数、到期时间与北京时间近 7 日调用量；**不消耗检测配额，过期或耗尽仍可查** |
 
 ---
 
@@ -53,7 +54,7 @@ Authorization: Bearer wxg_your_api_key_here
 | :--- | :--- | :---: | :---: | :--- |
 | `url` | `string` | ✅ | - | 待检测完整链接，须以 `http://` 或 `https://` 开头，长度 ≤ `2048` 且不含控制字符 |
 | `platform` | `string \| string[]` | 否 | `"wechat"` | 检测平台：缺省或 `"wechat"` 检测微信（100% 向后兼容）；`"qq"` 检测 QQ；`["wechat", "qq"]` 并行检测微信与 QQ |
-| `fetch_copy` | `boolean` | 否 | `true` | 微信命中拦截时是否异步拉取 `weixin110.qq.com` 拦截页标题、原因文案、`block_type` 与官方申诉入口 |
+| `fetch_copy` | `boolean` | 否 | `true` | 微信命中拦截时是否异步拉取 `weixin110.qq.com` 拦截页标题、原因文案、`block_type` 与官方申诉入口（QQ 侧直接由安全中心红页/中间页协议映射文案） |
 | `timeout_ms` | `number` | 否 | `5000` | 端到端超时预算（毫秒），有效范围 `1000 ~ 15000`（QQ 或多平台并行建议 `10000`） |
 | `no_cache` | `boolean` | 否 | `false` | 是否跳过中心短 TTL 缓存，强制触发一次实时底层协议探测（申诉解封复检、切流二次复核推荐传 `true`） |
 | `target_node_id` | `string` | 否 | `null` | 可选定向探测节点标识；单平台指定该字段时自动绕过缓存直达目标节点 |
@@ -188,7 +189,9 @@ curl -X POST "https://wxcheck.it.com/v1/check" \
 
 ---
 
-### 3.2 QQ 单条检测示例（`platform="qq"`，新增）
+### 3.2 QQ 单条检测示例（`platform="qq"` · 五类真实状态全对照）
+
+QQ 检测响应统一采用 **`level`**（`PASS` / `BLOCKED` / `WARNING` / `COPY`）+ 独立语义字段 **`middle_type`**（`RISK_TIP` / `ICP_UNFILED` / `COPY_ONLY` / `null`）+ 细分 **`block_type`**。对外响应已自动剥离无业务价值的底层协议码，业务侧可直接按 `level` 与 `middle_type` 路由决策。
 
 ```bash
 curl -X POST "https://wxcheck.it.com/v1/check" \
@@ -202,12 +205,12 @@ curl -X POST "https://wxcheck.it.com/v1/check" \
   }'
 ```
 
-#### QQ 正常放行（`PASS` · `code2=11` / `NO_TIP`）
+#### ① QQ 正常放行（`PASS` · `middle_type: null`）
 
 ```json
 {
   "ok": true,
-  "trace_id": "qq-pass-20261224-001",
+  "trace_id": "qq-pass-20261229-001",
   "data": {
     "url": "https://www.qq.com",
     "domain": "www.qq.com",
@@ -216,6 +219,7 @@ curl -X POST "https://wxcheck.it.com/v1/check" \
     "level": "PASS",
     "level_cn": "正常",
     "type": null,
+    "middle_type": null,
     "title": null,
     "desc": null,
     "block_type": "",
@@ -225,8 +229,6 @@ curl -X POST "https://wxcheck.it.com/v1/check" \
     "latency_ms": { "total": 148, "queue": 0, "a8key": 145, "fetch_copy": 0 },
     "platform_meta": {
       "state": "NO_TIP",
-      "code1": 0,
-      "code2": 11,
       "jump_url": "",
       "params": {},
       "copy": {}
@@ -235,33 +237,121 @@ curl -X POST "https://wxcheck.it.com/v1/check" \
 }
 ```
 
-#### QQ 未完成 ICP 备案提示（`WARNING` · `code2=15` / `subeviltype=2821`）
+#### ② QQ 红页停止访问（`BLOCKED` · `block_type: "MIDDLE_FRAUD"` · 新增）
+
+命中 QQ 欺诈引流、恶意欺诈或高危不安全内容红页硬阻断（无「继续访问」按钮），`block_type` 细分 `MIDDLE_FRAUD` / `MIDDLE_SCAM` / `BLOCKED`：
 
 ```json
 {
   "ok": true,
-  "trace_id": "qq-icp-20261224-003",
+  "trace_id": "qq-blocked-20261229-002",
+  "data": {
+    "url": "http://demo-fraud.example.com/v1",
+    "domain": "demo-fraud.example.com",
+    "platform": "qq",
+    "verdict": "BLOCKED",
+    "level": "BLOCKED",
+    "level_cn": "已停止访问",
+    "type": "block",
+    "middle_type": null,
+    "title": "已停止访问该网页",
+    "desc": "网页被多人举报涉嫌欺诈引流，可能存在资金损失或信息泄露等安全隐患，现已停止访问",
+    "block_type": "MIDDLE_FRAUD",
+    "appeal": "申请恢复访问",
+    "result_url": null,
+    "block_url": "https://c.pc.qq.com/middlefraud?kind=1001000&pfurl=http%3A%2F%2Fdemo-fraud.example.com%2Fv1",
+    "copy_status": "OK",
+    "cache_hit": false,
+    "latency_ms": { "total": 216, "queue": 0, "a8key": 69, "fetch_copy": 0 },
+    "platform_meta": {
+      "state": "BLOCKED",
+      "jump_url": "https://c.pc.qq.com/middlefraud?kind=1001000&pfurl=http%3A%2F%2Fdemo-fraud.example.com%2Fv1",
+      "params": {
+        "kind": "1001000",
+        "pfurl": "http://demo-fraud.example.com/v1"
+      },
+      "copy": {
+        "title": "已停止访问该网页",
+        "notice": "温馨提示",
+        "warning": "网页被多人举报涉嫌欺诈引流，可能存在资金损失或信息泄露等安全隐患，现已停止访问",
+        "buttons": [],
+        "appeal": "申请恢复访问"
+      }
+    }
+  }
+}
+```
+
+#### ③ QQ 安全风险中间页（`WARNING` · `middle_type: "RISK_TIP"`）
+
+命中 QQ 安全未知中转确认或举报诱导风险提示（保留「继续访问」按钮），通过 `middle_type: "RISK_TIP"` 明确区分于未备案提醒：
+
+```json
+{
+  "ok": true,
+  "trace_id": "qq-warn-20261229-003",
+  "data": {
+    "url": "https://web.dev",
+    "domain": "web.dev",
+    "platform": "qq",
+    "verdict": "BLOCKED",
+    "level": "WARNING",
+    "level_cn": "风险拦截提示",
+    "type": "warn",
+    "middle_type": "RISK_TIP",
+    "title": "将要访问",
+    "desc": "无法确认该网页的安全性，请谨慎访问。",
+    "block_type": "RISK_TIP",
+    "appeal": "申请恢复访问",
+    "block_url": "https://c.pc.qq.com/middlect.html?pfurl=https%3A%2F%2Fweb.dev&iscontinue=1",
+    "copy_status": "OK",
+    "cache_hit": false,
+    "latency_ms": { "total": 156, "queue": 0, "a8key": 153, "fetch_copy": 0 },
+    "platform_meta": {
+      "state": "MIDDLE_PAGE",
+      "middle_type": "RISK_TIP",
+      "jump_url": "https://c.pc.qq.com/middlect.html?pfurl=https%3A%2F%2Fweb.dev&iscontinue=1",
+      "params": { "pfurl": "https://web.dev", "iscontinue": "1" },
+      "copy": {
+        "title": "将要访问",
+        "warning": "无法确认该网页的安全性，请谨慎访问。",
+        "buttons": ["继续访问"],
+        "appeal": "申请恢复访问"
+      }
+    }
+  }
+}
+```
+
+#### ④ QQ 未完成 ICP 备案提示（`WARNING` · `middle_type: "ICP_UNFILED"`）
+
+命中 QQ 未完成工信部 ICP 备案提醒（`subeviltype=2821`），通过独立字段 `middle_type: "ICP_UNFILED"` 与 `block_type: "ICP_UNFILED"` 直接识别：
+
+```json
+{
+  "ok": true,
+  "trace_id": "qq-icp-20261229-004",
   "data": {
     "url": "https://api.sanhaijing.top/",
     "domain": "api.sanhaijing.top",
     "platform": "qq",
     "verdict": "BLOCKED",
     "level": "WARNING",
-    "level_cn": "风险拦截提示",
+    "level_cn": "未备案风险提示",
     "type": "warn",
+    "middle_type": "ICP_UNFILED",
     "title": "温馨提醒",
     "desc": "该网站未完成ICP备案，无法确认其安全性，如要继续访问，请注意保护个人信息。",
-    "block_type": "MIDDLE_PAGE",
+    "block_type": "ICP_UNFILED",
     "appeal": "站长申述",
-    "block_url": "https://c.pc.qq.com/middlem.html?pfurl=https%3A%2F%2Fapi.sanhaijing.top%2F&subeviltype=2821",
+    "block_url": "https://c.pc.qq.com/middlect.html?pfurl=https%3A%2F%2Fapi.sanhaijing.top%2F&subeviltype=2821",
     "copy_status": "OK",
     "cache_hit": false,
-    "latency_ms": { "total": 156, "queue": 0, "a8key": 153, "fetch_copy": 0 },
+    "latency_ms": { "total": 162, "queue": 0, "a8key": 158, "fetch_copy": 0 },
     "platform_meta": {
       "state": "MIDDLE_PAGE",
-      "code1": 0,
-      "code2": 15,
-      "jump_url": "https://c.pc.qq.com/middlem.html?pfurl=https%3A%2F%2Fapi.sanhaijing.top%2F&subeviltype=2821",
+      "middle_type": "ICP_UNFILED",
+      "jump_url": "https://c.pc.qq.com/middlect.html?pfurl=https%3A%2F%2Fapi.sanhaijing.top%2F&subeviltype=2821",
       "params": {
         "pfurl": "https://api.sanhaijing.top/",
         "subeviltype": "2821"
@@ -278,36 +368,38 @@ curl -X POST "https://wxcheck.it.com/v1/check" \
 }
 ```
 
-#### QQ 复制浏览器访问限制（`COPY` · `middlect.html` 无 `iscontinue=1`）
+#### ⑤ QQ 复制浏览器访问限制（`COPY` · `middle_type: "COPY_ONLY"`）
+
+隐藏内置「继续访问」按钮，限制在 QQ 内直接打开，要求使用或复制到外部浏览器访问（对应 `/middlem.html`、无 `iscontinue=1` 的 `/middlect.html`、`/middlej.html` 等）：
 
 ```json
 {
   "ok": true,
-  "trace_id": "qq-copy-20261224-004",
+  "trace_id": "qq-copy-20261229-005",
   "data": {
-    "url": "https://demo-copy.example.com/download",
-    "domain": "demo-copy.example.com",
+    "url": "https://1.1.1.1",
+    "domain": "1.1.1.1",
     "platform": "qq",
     "verdict": "BLOCKED",
     "level": "COPY",
     "level_cn": "复制访问提示",
     "type": "copy",
-    "title": "如需浏览，请复制后使用浏览器访问",
-    "desc": "无法确认该网页的安全性，请谨慎访问。",
-    "block_type": "MIDDLE_PAGE",
+    "middle_type": "COPY_ONLY",
+    "title": "如需浏览，请使用浏览器访问",
+    "desc": "如需浏览，请使用浏览器访问",
+    "block_type": "COPY",
     "appeal": "申请恢复访问",
-    "block_url": "https://c.pc.qq.com/middlect.html?pfurl=https%3A%2F%2Fdemo-copy.example.com%2Fdownload",
+    "block_url": "https://c.pc.qq.com/middlem.html?pfurl=https%3A%2F%2F1.1.1.1",
     "copy_status": "OK",
     "platform_meta": {
       "state": "MIDDLE_PAGE",
-      "code1": 0,
-      "code2": 15,
-      "jump_url": "https://c.pc.qq.com/middlect.html?pfurl=https%3A%2F%2Fdemo-copy.example.com%2Fdownload",
-      "params": { "pfurl": "https://demo-copy.example.com/download" },
+      "middle_type": "COPY_ONLY",
+      "jump_url": "https://c.pc.qq.com/middlem.html?pfurl=https%3A%2F%2F1.1.1.1",
+      "params": { "pfurl": "https://1.1.1.1" },
       "copy": {
-        "title": "如需浏览，请复制后使用浏览器访问",
-        "notice": "如需浏览，请复制后使用浏览器访问",
-        "warning": "无法确认该网页的安全性，请谨慎访问。",
+        "title": "如需浏览，请使用浏览器访问",
+        "notice": "如需浏览，请使用浏览器访问",
+        "warning": "",
         "buttons": [],
         "appeal": "申请恢复访问"
       }
@@ -318,7 +410,7 @@ curl -X POST "https://wxcheck.it.com/v1/check" \
 
 ---
 
-### 3.3 微信 + QQ 多平台并行联检（`platform=["wechat", "qq"]`，新增）
+### 3.3 微信 + QQ 多平台并行联检（`platform=["wechat", "qq"]`）
 
 ```bash
 curl -X POST "https://wxcheck.it.com/v1/check" \
@@ -334,12 +426,12 @@ curl -X POST "https://wxcheck.it.com/v1/check" \
 
 #### 双平台全部成功响应
 
-最高风险聚合优先级：`BLOCKED > COPY > WARNING > PASS > UNKNOWN`。
+最高风险聚合优先级：`BLOCKED > COPY > WARNING > PASS > UNKNOWN`。微信红标拦截与 QQ 红页阻断均统一归为最高级 `BLOCKED`。
 
 ```json
 {
   "ok": true,
-  "trace_id": "multi-20261224-001",
+  "trace_id": "multi-20261229-001",
   "data": {
     "mode": "multi",
     "url": "https://api.sanhaijing.top/",
@@ -362,7 +454,9 @@ curl -X POST "https://wxcheck.it.com/v1/check" \
           "platform": "qq",
           "verdict": "BLOCKED",
           "level": "WARNING",
-          "level_cn": "风险拦截提示",
+          "level_cn": "未备案风险提示",
+          "middle_type": "ICP_UNFILED",
+          "block_type": "ICP_UNFILED",
           "title": "温馨提醒",
           "desc": "该网站未完成ICP备案，无法确认其安全性，如要继续访问，请注意保护个人信息。"
         }
@@ -379,7 +473,7 @@ curl -X POST "https://wxcheck.it.com/v1/check" \
 ```json
 {
   "ok": true,
-  "trace_id": "multi-20261224-002",
+  "trace_id": "multi-20261229-002",
   "data": {
     "mode": "multi",
     "url": "https://www.qq.com",
@@ -433,6 +527,7 @@ curl -X POST "https://wxcheck.it.com/v1/check/batch" \
   -d '{
     "urls": [
       "https://www.qq.com",
+      "http://demo-fraud.example.com/v1",
       "https://api.sanhaijing.top/",
       "ftp://invalid.example.com"
     ],
@@ -447,9 +542,9 @@ curl -X POST "https://wxcheck.it.com/v1/check/batch" \
   "trace_id": "a63e80c2-5c77-409c-90f8-8c23d217f701",
   "data": {
     "summary": {
-      "total": 3,
+      "total": 4,
       "pass": 1,
-      "blocked": 0,
+      "blocked": 1,
       "warning": 1,
       "copy": 0,
       "failed": 1
@@ -459,16 +554,22 @@ curl -X POST "https://wxcheck.it.com/v1/check/batch" \
         "index": 0,
         "url": "https://www.qq.com",
         "ok": true,
-        "data": { "platform": "qq", "verdict": "PASS", "level": "PASS", "level_cn": "正常" }
+        "data": { "platform": "qq", "verdict": "PASS", "level": "PASS", "middle_type": null, "level_cn": "正常" }
       },
       {
         "index": 1,
-        "url": "https://api.sanhaijing.top/",
+        "url": "http://demo-fraud.example.com/v1",
         "ok": true,
-        "data": { "platform": "qq", "verdict": "BLOCKED", "level": "WARNING", "title": "温馨提醒" }
+        "data": { "platform": "qq", "verdict": "BLOCKED", "level": "BLOCKED", "middle_type": null, "block_type": "MIDDLE_FRAUD", "title": "已停止访问该网页" }
       },
       {
         "index": 2,
+        "url": "https://api.sanhaijing.top/",
+        "ok": true,
+        "data": { "platform": "qq", "verdict": "BLOCKED", "level": "WARNING", "middle_type": "ICP_UNFILED", "block_type": "ICP_UNFILED", "title": "温馨提醒" }
+      },
+      {
+        "index": 3,
         "url": "ftp://invalid.example.com",
         "ok": false,
         "error": {
@@ -502,7 +603,7 @@ curl -X POST "https://wxcheck.it.com/v1/check/batch" \
 ```json
 {
   "ok": true,
-  "trace_id": "multi-batch-20261224-003",
+  "trace_id": "multi-batch-20261229-003",
   "data": {
     "mode": "multi",
     "platforms": ["wechat", "qq"],
@@ -523,7 +624,7 @@ curl -X POST "https://wxcheck.it.com/v1/check/batch" \
         "ok": true,
         "results": {
           "wechat": { "ok": true, "data": { "platform": "wechat", "level": "PASS" } },
-          "qq": { "ok": true, "data": { "platform": "qq", "level": "PASS" } }
+          "qq": { "ok": true, "data": { "platform": "qq", "level": "PASS", "middle_type": null } }
         }
       },
       {
@@ -532,7 +633,7 @@ curl -X POST "https://wxcheck.it.com/v1/check/batch" \
         "ok": true,
         "results": {
           "wechat": { "ok": true, "data": { "platform": "wechat", "level": "PASS" } },
-          "qq": { "ok": true, "data": { "platform": "qq", "level": "WARNING", "title": "温馨提醒" } }
+          "qq": { "ok": true, "data": { "platform": "qq", "level": "WARNING", "middle_type": "ICP_UNFILED", "block_type": "ICP_UNFILED", "title": "温馨提醒" } }
         }
       }
     ]
@@ -542,7 +643,9 @@ curl -X POST "https://wxcheck.it.com/v1/check/batch" \
 
 ---
 
-## 5. 集群与分平台状态查询：`GET /v1/status`
+## 5. 集群状态与密钥配额查询
+
+### 5.1 集群与分平台状态查询：`GET /v1/status`
 
 适用于接入侧定时巡检全集群及各平台可用率（需密钥具备 `status` 权限范围）：
 
@@ -558,6 +661,74 @@ curl -X GET "https://wxcheck.it.com/v1/status" \
 - `cache`：中心短 TTL 缓存命中率统计
 - `nodes`：脱敏后的节点状态列表
 
+### 5.2 当前密钥配额与近 7 日用量查询：`GET /v1/key/info`（新增）
+
+查询当前共享 API Key 的套餐模式（包月限并发 / 按次限额）、剩余额度、速率与并发上限、到期状态及北京时间（`Asia/Shanghai`）近 7 天按日调用量（需密钥具备 `key_info` 权限范围）。**该接口不消耗检测配额，且密钥过期或次数耗尽时仍可正常返回 `HTTP 200` 便于业务侧自动化告警续费。**
+
+```bash
+curl -X GET "https://wxcheck.it.com/v1/key/info" \
+  -H "X-API-Key: wxg_your_api_key_here"
+```
+
+```json
+{
+  "ok": true,
+  "trace_id": "9f2a7c1e-4b8d-4e3a-9c52-8d71f6b3a120",
+  "data": {
+    "key_prefix": "wxg_a1b2c3d4",
+    "name": "投放落地页巡检系统",
+    "status": "active",
+    "effective_status": "active",
+    "plan": {
+      "type": "monthly",
+      "label": "包月限并发",
+      "is_monthly": true,
+      "is_unlimited_requests": true
+    },
+    "quota": {
+      "max_requests": null,
+      "used_requests": 12480,
+      "remaining_requests": null,
+      "total_requests": 12480,
+      "is_exhausted": false
+    },
+    "limits": {
+      "rate_limit_rpm": 600,
+      "rpm_remaining": 598,
+      "max_batch_size": 50,
+      "max_concurrency": 10,
+      "active_concurrency": 2,
+      "is_unlimited_concurrency": false
+    },
+    "validity": {
+      "expires_at": "2027-01-25T16:00:00.000Z",
+      "is_permanent": false,
+      "is_expired": false,
+      "remaining_days": 30
+    },
+    "scopes": ["check", "status", "key_info"],
+    "supported_platforms": ["wechat", "qq"],
+    "usage": {
+      "timezone": "Asia/Shanghai",
+      "today_requests": 412,
+      "last_7d_total": 3285,
+      "last_7d_daily": [
+        { "date": "2026-12-23", "total": 620 },
+        { "date": "2026-12-24", "total": 448 },
+        { "date": "2026-12-25", "total": 420 },
+        { "date": "2026-12-26", "total": 412 },
+        { "date": "2026-12-27", "total": 485 },
+        { "date": "2026-12-28", "total": 488 },
+        { "date": "2026-12-29", "total": 412 }
+      ]
+    },
+    "last_used_at": "2026-12-29T06:08:30.000Z",
+    "created_at": "2026-11-26T08:00:00.000Z",
+    "timestamp": "2026-12-29T06:15:00.000Z"
+  }
+}
+```
+
 ---
 
 ## 6. 字段字典与枚举说明
@@ -566,27 +737,43 @@ curl -X GET "https://wxcheck.it.com/v1/status" \
 
 | `level` | 适用平台 | 中文含义 | 说明 |
 | :--- | :---: | :--- | :--- |
-| `PASS` | 微信 / QQ | 正常 | 微信与 QQ 内均无拦截直接打开（QQ 对应 `code1=0, code2=11`） |
-| `BLOCKED` | 微信 | 已停止访问 | 微信红标拦截，强制禁止访问，返回官方原因与 `appeal` 申诉链接 |
-| `WARNING` | 微信 / QQ | 风险提示 / 警告 | 微信蓝标提示；QQ `c.pc.qq.com/middlem.html`（举报/未备案 `subeviltype=2821`）或 `middlect.html?iscontinue=1` |
-| `COPY` | 微信 / QQ | 复制浏览器访问 | 禁止应用内加载：微信提示长按网址复制；QQ 对应 `middlect.html` 无 `iscontinue=1` 分支 |
+| `PASS` | 微信 / QQ | 正常 | 微信与 QQ 内均无拦截直接打开，QQ 侧 `middle_type` 为 `null` |
+| `BLOCKED` | **微信 / QQ** | 已停止访问 | 最高级硬拦截且无继续访问入口：微信红标拦截；QQ 红页阻断（`block_type`: `MIDDLE_FRAUD` / `MIDDLE_SCAM` / `BLOCKED`） |
+| `WARNING` | 微信 / QQ | 风险提示 / 未备案提示 | 弹出二次确认页但允许用户继续访问：微信蓝标提示；QQ 通过 `middle_type` 区分 `RISK_TIP`（安全/举报风险）与 `ICP_UNFILED`（未备案） |
+| `COPY` | 微信 / QQ | 复制浏览器访问 | 禁止应用内直开：微信提示长按复制网址；QQ 对应 `middle_type: "COPY_ONLY"`、`block_type: "COPY"` |
 | `UNKNOWN` | 微信 / QQ | 未知 / 超时 | 上游超时或临时波动，系统自动退还该次额度，可结合 `retryable` 做退避重试 |
 
-### 6.2 QQ 中间页协议分支字典 (`data.platform_meta`)
+### 6.2 QQ 独立中间页子类型 (`data.middle_type` · 新增)
 
-| 协议信号 | `level` | 官方典型文案 | 建议动作 |
-| :--- | :---: | :--- | :--- |
-| `code1=0, code2=11` (`state="NO_TIP"`) | `PASS` | 无中间跳转页 | 正常放行 |
-| `code2=15` · `c.pc.qq.com/middlem.html` | `WARNING` | 温馨提醒：据用户举报投诉，该网页可能含有诱导类风险 | 清理诱导内容，通过「站长申述」核验 |
-| `code2=15` · `subeviltype=2821` | `WARNING` | 温馨提醒：该网站未完成ICP备案，无法确认其安全性… | 切换国内已备案域名或提交备案号同步 |
-| `code2=15` · `middlect.html?iscontinue=1` | `WARNING` | 将要访问：无法确认该网页的安全性，请谨慎访问（可继续） | 开启 HTTPS、精简跳转链路并持续监控 |
-| `code2=15` · `middlect.html`（无 `iscontinue=1`） | `COPY` | 如需浏览，请复制后使用浏览器访问（无继续按钮） | 立即切流至热备域名并提交「申请恢复访问」 |
+`middle_type` 同时出现在 `data.middle_type` 与 `data.platform_meta.middle_type`（当为非 `null` 时），业务方可直接根据该字段精细区分 QQ 安全中间页类型：
 
-### 6.3 拦截页文案抓取状态 (`data.copy_status`)
+| `middle_type` | 所属 `level` | 对应 `block_type` | 中文含义与说明 |
+| :--- | :---: | :---: | :--- |
+| `"RISK_TIP"` | `WARNING` | `RISK_TIP` | **安全风险中间页**：安全未知中转确认或举报诱导风险提示，仍保留「继续访问」按钮 |
+| `"ICP_UNFILED"` | `WARNING` | `ICP_UNFILED` | **未完成 ICP 备案提示**：对应 QQ 安全中心 `subeviltype=2821`，提供「终止访问 / 继续访问 / 站长申述」 |
+| `"COPY_ONLY"` | `COPY` | `COPY` | **复制打开限制**：隐藏「继续访问」按钮，提示使用或复制到外部浏览器打开 |
+| `null` | `PASS` / `BLOCKED` | `""` / `MIDDLE_FRAUD` / `MIDDLE_SCAM` / `BLOCKED` | 正常直开或红页硬阻断（非中间页二次确认形态） |
+
+### 6.3 QQ 拦截类型、识别字段与处置对照表
+
+> 说明：中心网关已自动剥离对外无业务价值的底层协议码，对外仅输出稳定的 `level`、`middle_type`、`block_type`、`title`、`desc`、`appeal` 与 `platform_meta.{state, middle_type, jump_url, params, copy}`。
+
+| 分类 | 核心识别字段 / 路由特征 | `level` | 官方典型文案 | 建议处置策略 |
+| :--- | :--- | :---: | :--- | :--- |
+| **正常放行（无提示）** | `level="PASS"` · `middle_type=null` · `state="NO_TIP"` | `PASS` | 无任何拦截页或中间跳转 | 正常放行，纳入定时批量巡检池 |
+| **欺诈引流红页 · 已停止访问** | `block_type="MIDDLE_FRAUD"` · `/middlefraud` | `BLOCKED` | 已停止访问该网页：网页被多人举报涉嫌欺诈引流…现已停止访问 | 最高优先级立即切流摘除，整改后提交「申请恢复访问」 |
+| **恶意欺诈 / 不安全内容红页** | `block_type="MIDDLE_SCAM"` / `"BLOCKED"` · `/middlescam.html` `/pc.html` | `BLOCKED` | 已停止访问该网页：网页包含恶意欺诈或不安全内容…现已停止访问 | `no_cache=true` 复核后秒级切流至热备域并申诉 |
+| **禁止分享 / 禁止下载拦截页** | `block_type="BLOCKED"` · `/middlec.html` `/middled.html` | `BLOCKED` | 无法进行分享（未获得分享权限）/ 无法进行下载 | 核验 QQ 互联授权状态，避免直接投放裸应用下载链 |
+| **安全未知中转确认页** | `middle_type="RISK_TIP"` · `/middlect.html?iscontinue=1` | `WARNING` | 将要访问：无法确认该网页的安全性，请谨慎访问（保留「继续访问」） | 启用全站 HTTPS、减少多层跳转并持续观察 |
+| **举报诱导 / 疑似欺诈提示** | `middle_type="RISK_TIP"` · `/urlshare.html` `/middlea.html` | `WARNING` | 温馨提醒：据用户举报投诉，该网页可能含有诱导类风险 / 网页安全性未知 | 清理诱导文案与异常弹窗，通过「站长申述」复核防升级红页 |
+| **未完成 ICP 备案提醒** | `middle_type="ICP_UNFILED"` · `subeviltype=2821` | `WARNING` | 温馨提醒：该网站未完成ICP备案，无法确认其安全性… | 更换已备案国内主域；刚备案可提交站长申述加速同步 |
+| **禁止直开 · 复制浏览器访问** | `middle_type="COPY_ONLY"` · `/middlem.html` 无 `iscontinue=1` 的 `/middlect.html` `/middlej.html` | `COPY` | 如需浏览，请使用/复制后使用浏览器访问（无继续访问按钮） | 立即切流至热备域，排查下载链或跨站跳转后提交「申请恢复访问」 |
+
+### 6.4 拦截页文案抓取状态 (`data.copy_status`)
 
 | `copy_status` | 含义 | 说明 |
 | :--- | :--- | :--- |
-| `OK` | 已获取文案 | 微信成功解析 `weixin110`，或 QQ 已解析中间页结构化文案 |
+| `OK` | 已获取文案 | 微信成功解析 `weixin110`，或 QQ 已映射红页/中间页结构化文案 |
 | `NOT_APPLICABLE` | 无需抓取 | 正常放行（`PASS`）不存在拦截页 |
 | `SKIPPED` | 已跳过 | 调用方显式传入 `fetch_copy: false` |
 | `FETCH_FAILED` | 抓取降级 | 微信核心风控裁决已返回 `HTTP 200`，仅拦截页文案抓取超时降级 |
@@ -620,14 +807,14 @@ curl -X GET "https://wxcheck.it.com/v1/status" \
 | `200` | `OK` | 请求成功；微信文案抓取失败时依然优雅降级返 `200` | 无需重试 |
 | `400` | `INVALID_PAYLOAD` / `INVALID_URL` / `INVALID_PLATFORM` / `BATCH_LIMIT_EXCEEDED` | 参数格式不合法、传入未注册平台名或批量条数超限 | 修正参数 |
 | `401` | `API_KEY_REQUIRED` / `API_KEY_INVALID` | 缺少 API Key 或凭证无效 | 检查密钥 |
-| `403` | `API_KEY_EXPIRED` / `API_KEY_DISABLED` / `SCOPE_DENIED` | 密钥过期、被停用或缺少对应权限范围 | 联系续期 |
+| `403` | `API_KEY_EXPIRED` / `API_KEY_DISABLED` / `SCOPE_DENIED` | 密钥过期、被停用或缺少对应权限范围（`check` / `status` / `key_info`） | 联系续期或核对权限 |
 | `429` | `RATE_LIMITED` / `CONCURRENCY_LIMITED` / `QUOTA_EXCEEDED` | 触发每分钟限流、并发上限或次数配额用尽 | 限流按 `retryAfterMs` 退避；用尽需充值 |
 | `500` | `PROBE_FAILED` | 单次探测链路内部异常（`retryable: true`，自动退次） | 指数退避重试 |
 | `503` | `SERVICE_NOT_READY` | 目标平台当前暂无可用探测节点（`retryable: true`，自动退次） | 稍后重试 |
 
 ### 7.3 套餐与配额监控响应头
 
-网关会在响应头中按套餐自动附带以下实时状态字段，方便接入 Prometheus / 告警系统监控余量：
+网关会在响应头中按套餐自动附带以下实时状态字段，方便接入 Prometheus / 告警系统监控余量（亦可随时调用 `GET /v1/key/info` 免计次拉取完整统计）：
 - `X-RateLimit-*`：当前每分钟调用速率上限与剩余次数
 - `X-Quota-*`：按次套餐的总额度、已用次数与剩余可用次数（失败退次后实时反映回滚值）
 - `X-Concurrency-*`：包月并发套餐的当前并发配额状态
@@ -638,9 +825,10 @@ curl -X GET "https://wxcheck.it.com/v1/status" \
 ## 8. 生产接入最佳实践
 
 1. **按业务投放渠道选择 `platform`**：仅微信生态投放可省略 `platform`（默认 `"wechat"`）；QQ 群/私聊/频道投放传 `"qq"`；同时覆盖微信与 QQ 推广的落地页推荐传 `["wechat", "qq"]` 一次并查，精准防范双端状态不一致。
-2. **优先传入完整投放 URL**：风控可能精确到具体路径或查询参数，建议传入用户真实点击的完整链接（而非仅测根域）。
-3. **善用短缓存与 `no_cache`**：常规巡检保持 `no_cache: false` 即可享受分平台隔离的 Singleflight 并发合并与短缓存加速；**触发切流二次复核**或**申诉解封复检**时传入 `no_cache: true`。
-4. **精细处理多平台与批量部分失败**：解析多平台结果时分别检查 `results.wechat.ok` 与 `results.qq.ok`；解析批量接口时逐条检查 `items[i].ok`，避免单平台波动影响全局放行策略。
+2. **优先使用 `level` + `middle_type` 做业务分支**：捕获 `level === "BLOCKED"`（含微信红标与 QQ 红页）或 `level === "COPY"` 时执行二次复核并秒级切流；捕获 QQ `level === "WARNING"` 时直接读取 `middle_type` 区分 `RISK_TIP`（风险警示）与 `ICP_UNFILED`（未备案域，需替换已备案主域）。
+3. **优先传入完整投放 URL**：风控可能精确到具体路径或查询参数，建议传入用户真实点击的完整链接（而非仅测根域）。
+4. **善用短缓存与 `no_cache`**：常规巡检保持 `no_cache: false` 即可享受分平台隔离的 Singleflight 并发合并与短缓存加速；**触发切流二次复核**或**申诉解封复检**时传入 `no_cache: true`。
+5. **精细处理多平台与批量部分失败**：解析多平台结果时分别检查 `results.wechat.ok` 与 `results.qq.ok`；解析批量接口时逐条检查 `items[i].ok`，避免单平台波动影响全局放行策略。
 
 ---
 

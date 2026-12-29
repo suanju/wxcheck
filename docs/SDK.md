@@ -1,6 +1,6 @@
 # 微安腾讯域名检测 · 多语言双平台 SDK 示例（WeChat + QQ）
 
-以下客户端封装均默认指向官方主站 **`https://wxcheck.it.com`**（如遇网络线路问题可切换为备用域名 `https://wxcheck.xisb.cn`），全部支持 **`platform: "wechat" | "qq" | ["wechat", "qq"]`** 参数，同一 API Key 通用于微信与 QQ，直接复制即可在生产项目中使用。
+以下客户端封装均默认指向官方主站 **`https://wxcheck.it.com`**（如遇网络线路问题可切换为备用域名 `https://wxcheck.xisb.cn`），全部支持 **`platform: "wechat" | "qq" | ["wechat", "qq"]`** 参数与 QQ 独立 **`middle_type`** 字段（`RISK_TIP` / `ICP_UNFILED` / `COPY_ONLY`），同一 API Key 通用于微信与 QQ，直接复制即可在生产项目中使用。
 
 > 还没有密钥？前往 **[https://wxcheck.it.com/](https://wxcheck.it.com/)** 点击 **「免费领取 50 次 API Key」** 即可立刻联调微信与 QQ 双平台接口。
 
@@ -16,17 +16,17 @@
 
 ## 1. TypeScript / Node.js（零依赖 Fetch）
 
-适用于 Node.js `18+` / Deno / Bun / Edge Runtime，零第三方依赖，完整支持单平台（`"wechat"` / `"qq"`）与多平台并行（`["wechat", "qq"]`）：
+适用于 Node.js `18+` / Deno / Bun / Edge Runtime，零第三方依赖，完整支持单平台（`"wechat"` / `"qq"`）、多平台并行（`["wechat", "qq"]`）、`middle_type` 细分与 `/v1/key/info` 余量查询：
 
 ```ts
 export type PlatformId = 'wechat' | 'qq';
 export type PlatformInput = PlatformId | PlatformId[];
 export type RiskLevel = 'PASS' | 'BLOCKED' | 'WARNING' | 'COPY' | 'UNKNOWN';
+export type MiddlePageType = 'RISK_TIP' | 'ICP_UNFILED' | 'COPY_ONLY';
 
 export interface QqPlatformMeta {
-  state?: 'NO_TIP' | 'MIDDLE_PAGE' | string;
-  code1?: number;
-  code2?: number;
+  state?: 'NO_TIP' | 'BLOCKED' | 'MIDDLE_PAGE' | string;
+  middle_type?: MiddlePageType;
   jump_url?: string;
   params?: Record<string, string>;
   copy?: {
@@ -45,6 +45,8 @@ export interface CheckResult {
   verdict: string;
   level: RiskLevel;
   level_cn: string;
+  type: string | null;
+  middle_type?: MiddlePageType | null;
   title: string | null;
   desc: string | null;
   block_type: string | null;
@@ -145,6 +147,11 @@ export class LinkGuardClient {
       body: JSON.stringify({ urls, platform: 'wechat', concurrency: 8, fetch_copy: true, ...opts }),
     });
   }
+
+  /** 查询当前 API Key 套餐、剩余额度、有效期与近 7 日调用量（不计次）。 */
+  keyInfo<T = Record<string, unknown>>(): Promise<T> {
+    return this.request<T>('/v1/key/info', { method: 'GET' });
+  }
 }
 
 // 兼容旧版名称别名
@@ -157,9 +164,9 @@ const client = new LinkGuardClient(process.env.WX_GUARD_API_KEY ?? 'wxg_your_api
 const wxRes = await client.check('http://hrygjiv.cn');
 console.log('WeChat:', wxRes.level, wxRes.title);
 
-// 2) QQ 检测
+// 2) QQ 检测（直接通过 level / middle_type / block_type 区分五态）
 const qqRes = await client.check('https://api.sanhaijing.top/', { platform: 'qq' });
-console.log('QQ:', qqRes.level, qqRes.desc, qqRes.platform_meta?.params);
+console.log('QQ:', qqRes.level, qqRes.middle_type, qqRes.block_type, qqRes.desc);
 
 // 3) 微信 + QQ 双平台并行检测
 const dualRes = await client.checkMulti('https://api.sanhaijing.top/', ['wechat', 'qq']);
@@ -276,6 +283,10 @@ class LinkGuardClient:
     def status(self) -> dict[str, Any]:
         return self._request("GET", "/v1/status")
 
+    def key_info(self) -> dict[str, Any]:
+        """查询当前密钥套餐模式、剩余次数、有效期与近 7 日调用量（不计次）。"""
+        return self._request("GET", "/v1/key/info")
+
     def close(self) -> None:
         self._client.close()
 
@@ -287,20 +298,24 @@ WxLinkGuardError = LinkGuardError
 
 if __name__ == "__main__":
     with LinkGuardClient(api_key="wxg_your_api_key_here") as client:
-        # 1) QQ 单条检测
+        # 1) QQ 单条检测（直接通过 level / middle_type / block_type 区分五态）
         qq = client.check("https://api.sanhaijing.top/", platform="qq")
-        print("QQ:", qq["level"], qq.get("desc"), qq.get("platform_meta", {}).get("params"))
+        print("QQ:", qq["level"], qq.get("middle_type"), qq.get("block_type"), qq.get("desc"))
 
         # 2) 微信 + QQ 双平台并行检测
         dual = client.check("https://api.sanhaijing.top/", platform=["wechat", "qq"])
         print("Dual highest:", dual["summary"]["highest_level"])
+
+        # 3) 免计次查询密钥配额与近 7 日用量
+        info = client.key_info()
+        print("Plan:", info["plan"]["label"], "Today:", info["usage"]["today_requests"])
 ```
 
 ---
 
 ## 3. Go（标准库 `net/http`）
 
-零第三方依赖，直接集成至微服务与后台定时任务，支持单平台与多平台数组：
+零第三方依赖，直接集成至微服务与后台定时任务，支持单平台与多平台数组（包含 `MiddleType` 字段）：
 
 ```go
 package linkguard
@@ -328,6 +343,8 @@ type CheckResult struct {
 	Verdict      string         `json:"verdict"`
 	Level        string         `json:"level"`
 	LevelCN      string         `json:"level_cn"`
+	Type         *string        `json:"type"`
+	MiddleType   *string        `json:"middle_type"`
 	Title        *string        `json:"title"`
 	Desc         *string        `json:"desc"`
 	BlockType    *string        `json:"block_type"`
@@ -527,11 +544,11 @@ final class LinkGuardClient
 }
 
 $client = new LinkGuardClient('wxg_your_api_key_here');
-// 单查 QQ
+// 单查 QQ（支持直接读取 level / middle_type / block_type）
 $qqResult = $client->check('https://api.sanhaijing.top/', 'qq');
 // 双平台并查微信 + QQ
 $dualResult = $client->check('https://api.sanhaijing.top/', ['wechat', 'qq']);
-var_dump($qqResult['level'], $dualResult['summary']['highest_level']);
+var_dump($qqResult['level'], $qqResult['middle_type'], $dualResult['summary']['highest_level']);
 ```
 
 ---
@@ -613,7 +630,7 @@ public final class LinkGuardClient {
 
 ## 6. 实战脚本：Python 微信 + QQ 双平台域名池巡检与切流复核
 
-下面演示生产环境推荐的「**双平台批量巡检 + 分平台精细判断 + 命中异常穿透缓存二次复核（防误切）**」最小闭环逻辑：
+下面演示生产环境推荐的「**双平台批量巡检 + 基于 `level` / `middle_type` / `block_type` 精细分级 + 穿透缓存二次复核（防误切）**」最小闭环逻辑：
 
 ```python
 import os
@@ -651,16 +668,18 @@ def patrol_dual_platform(client: LinkGuardClient, urls: list[str]) -> None:
             # 二次穿透缓存复核，防止偶发波动导致误切流
             time.sleep(3)
             recheck = client.check(url, platform=plat, no_cache=True, fetch_copy=True)
+            middle_type = recheck.get("middle_type")
+            block_type = recheck.get("block_type")
+
             if recheck["level"] in {"BLOCKED", "COPY"}:
                 print(
-                    f"[{plat.upper()} FAILOVER] 确认受限 ({recheck['level']}) -> 立即按渠道摘流: {url}\n"
+                    f"[{plat.upper()} FAILOVER] 确认受限 ({recheck['level']} / block_type={block_type} / middle_type={middle_type}) -> 立即按渠道摘流: {url}\n"
                     f"  文案: {recheck.get('title')} / {recheck.get('desc')}\n"
                     f"  申诉: {recheck.get('appeal')}"
                 )
                 # TODO: 在此调用短链/路由网关 API，按微信/QQ 渠道精准切换至热备域名并推送告警
             elif recheck["level"] == "WARNING":
-                subevil = (recheck.get("platform_meta") or {}).get("params", {}).get("subeviltype")
-                tag = "未备案(2821)" if subevil == "2821" else "安全风险提示"
+                tag = "未完成 ICP 备案(ICP_UNFILED)" if middle_type == "ICP_UNFILED" else f"安全风险提示({middle_type or 'WARN'})"
                 print(f"[{plat.upper()} WARN:{tag}] 建议降权观察或更换已备案域: {url} -> {recheck.get('desc')}")
 
 

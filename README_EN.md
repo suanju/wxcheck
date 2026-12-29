@@ -8,7 +8,7 @@
 
 **Real-Time WeChat & QQ Dual-Platform URL Risk, Domain Block Detection & Unified OpenAPI**
 
-*Real protocol-level verdicts · Zero-click · No messaging · No screenshots or OCR · Millisecond detection for WeChat Red Block / Warning / Copy & QQ Security Center Interstitials (`c.pc.qq.com`)*
+*Real protocol-level verdicts · Zero-click · No messaging · No screenshots or OCR · Millisecond detection for WeChat 4-state & QQ 5-state blocks (including QQ Red Stop Page, `middle_type` Risk / Unfiled ICP, and Copy-Only restrictions)*
 
 <p>
   <a href="https://wxcheck.it.com/" target="_blank">
@@ -54,7 +54,10 @@
 
 ---
 
-> 🆕 **Major Brand & Platform Upgrade**: Formerly *WeChat Link Guard*, the platform has upgraded to **WeChat & QQ Link Guard (`微安腾讯域名检测`)** — adding **zero-click QQ URL risk detection**, **parallel WeChat + QQ multi-platform checks**, a dedicated **QQ Risk Showcase**, and a live **GitHub Pages documentation portal**. One API Key and quota pool powers both platforms with automatic quota refunds on failed sub-checks.
+> 🆕 **Latest Platform Update (QQ Red-Page Hard Block, `middle_type` Field & Key Usage Endpoint)**:
+> - **Full 5-State QQ Risk Detection**: Added **QQ Red Stop Page (`BLOCKED` · `/middlefraud`, `/middlescam.html`, `/pc.html`, `/middlec`, `/middled`)** hard-block detection alongside unified `PASS` / `BLOCKED` / `WARNING` / `COPY` levels.
+> - **Dedicated `middle_type` Semantic Field**: Directly distinguishes security risk interstitials (`RISK_TIP`), unfiled ICP reminders (`ICP_UNFILED`), and copy-to-browser limits (`COPY_ONLY`) without parsing low-level protocol codes.
+> - **New `GET /v1/key/info` Endpoint**: Query plan type, remaining quota, expiration, and 7-day daily usage without consuming check quota (accessible even when expired or exhausted).
 
 ---
 
@@ -66,18 +69,18 @@ No self-hosting required — test any URL across WeChat, QQ, or both simultaneou
 | :--- | :--- | :--- |
 | **Primary Portal** | **[https://wxcheck.it.com/](https://wxcheck.it.com/)** | Login-free WeChat / QQ / dual-platform online URL checker, free 50-quota trial API Key, OpenAPI docs & SDKs |
 | **Backup Domain** | **[https://wxcheck.xisb.cn/](https://wxcheck.xisb.cn/)** | Identical mirror endpoint for redundancy |
-| **GitHub Pages Site** | **[https://suanju.github.io/wxcheck/](https://suanju.github.io/wxcheck/)** | Interactive bilingual showcase, WeChat vs. QQ matrix, and quick-copy API/SDK docs |
+| **GitHub Pages Site** | **[https://suanju.github.io/wxcheck/](https://suanju.github.io/wxcheck/)** | Interactive bilingual showcase (WeChat 4-state & QQ 5-state), comparison matrix, and quick-copy API/SDK docs |
 | **WeChat Risk Showcase** | [https://wxcheck.it.com/risk-showcase](https://wxcheck.it.com/risk-showcase) | Interactive preview of all 4 WeChat in-app browser risk screens & JSON mappings |
-| **QQ Risk Showcase (New)** | [https://wxcheck.it.com/qq-risk-showcase](https://wxcheck.it.com/qq-risk-showcase) | Interactive preview of QQ `c.pc.qq.com` interstitials (`code2=11/15`, `subeviltype=2821`, `middlem`/`middlect`) & WeChat vs. QQ comparison |
+| **QQ Risk Showcase (5 States)** | [https://wxcheck.it.com/qq-risk-showcase](https://wxcheck.it.com/qq-risk-showcase) | Interactive preview of all 5 QQ client risk screens (Direct Pass, Red Stop Page, Risk Tip, Unfiled ICP, Copy-Only) & `middle_type` mapping |
 | **Domain API Guide** | [https://wxcheck.it.com/wechat-domain-api](https://wxcheck.it.com/wechat-domain-api) | Dual-platform batch domain patrol & automatic failover architecture |
 | **Appeal & Recovery** | [https://wxcheck.it.com/wechat-link-appeal](https://wxcheck.it.com/wechat-link-appeal) | Troubleshooting blocked pages and submitting official `weixin110` appeals |
-| **FAQ & Sitemap** | [https://wxcheck.it.com/faq](https://wxcheck.it.com/faq) · [Sitemap](https://wxcheck.it.com/sitemap) | Dual-platform detection FAQ, quota refund mechanics, HTML sitemap & `/llms.txt` |
+| **FAQ & Sitemap** | [https://wxcheck.it.com/faq](https://wxcheck.it.com/faq) · [Sitemap](https://wxcheck.it.com/sitemap) | Dual-platform detection FAQ, `middle_type` & red-page guide, quota refund mechanics, HTML sitemap & `/llms.txt` |
 
 ---
 
 ## ✨ Key Highlights
 
-A website returning `HTTP 200` in standard browsers can still be blocked inside WeChat or QQ with a red stop page, an unfiled ICP warning, or a copy-to-browser restriction — and **WeChat and QQ maintain independent risk policies**, meaning a URL can pass on one platform while being blocked on the other.
+A website returning `HTTP 200` in standard browsers can still be blocked inside WeChat or QQ with a red stop page (`已停止访问该网页`), an unfiled ICP warning, or a copy-to-browser restriction — and **WeChat and QQ maintain independent risk policies**, meaning a URL can pass on one platform while being blocked on the other.
 
 **WeChat & QQ Link Guard (`wxcheck`)** solves this with:
 
@@ -91,12 +94,14 @@ A website returning `HTTP 200` in standard browsers can still be blocked inside 
   - `BLOCKED` — Red warning stop screen (`已停止访问该网页`) with `title`, `desc`, `block_type`, and `appeal` parsed from `weixin110.qq.com`.
   - `WARNING` — Intermediate security warning requiring users to tap "Continue".
   - `COPY` — Prompts users to long-press and copy the URL into an external browser.
-- **QQ Interstitial Classification (`c.pc.qq.com` + `platform_meta`)**:
-  - `PASS` (`code1=0, code2=11`, `NO_TIP`) — Direct open with no interstitial.
-  - `WARNING` (`code2=15`, `MIDDLE_PAGE`) — Distinguishes `middlem.html` (user-reported risk), `subeviltype=2821` (missing ICP filing), and `middlect.html?iscontinue=1` (unknown safety, continue allowed).
-  - `COPY` (`code2=15`, `middlect.html` without `iscontinue=1`) — Disables "Continue" and forces copy-to-browser opening.
+- **QQ 5-State Precision Classification (Unified `level` + Independent `middle_type`)**:
+  - `PASS` (`middle_type: null`, `state: "NO_TIP"`) — Direct open with no interstitial.
+  - `BLOCKED` (`middle_type: null`, `block_type: "MIDDLE_FRAUD" | "MIDDLE_SCAM" | "BLOCKED"`) — Hard red stop page (`已停止访问该网页`, e.g., `/middlefraud`, `/middlescam.html`, `/pc.html`, `/middlec`, `/middled`) with no continue button.
+  - `WARNING` + `middle_type: "RISK_TIP"` (`block_type: "RISK_TIP"`) — Security/reported risk interstitial (`/middlect.html?iscontinue=1`, `/urlshare.html`, `/middlea.html`) allowing manual continue.
+  - `WARNING` + `middle_type: "ICP_UNFILED"` (`block_type: "ICP_UNFILED"`, `subeviltype=2821`) — Missing ICP filing reminder with "Stop / Continue / Webmaster Appeal" actions.
+  - `COPY` + `middle_type: "COPY_ONLY"` (`block_type: "COPY"`) — Hides "Continue" and forces browser/copy opening (`/middlem.html`, `/middlect.html` without `iscontinue=1`, `/middlej.html`).
 - **Shared Quota + Automatic Failure Refund**: One API Key covers both WeChat and QQ. Billing is strictly `URLs × platforms`, and any failed platform or task automatically refunds its pre-deducted quota (immediately reflected in `X-Quota-Remaining`).
-- **Sub-Second Latency, Batch Deduplication & 5-Language SDKs**: Singleflight deduplication, short-TTL caching, native QQ batch RPC, and zero/light-dependency SDKs for **TypeScript**, **Python**, **Go**, **PHP**, and **Java**.
+- **Sub-Second Latency, Batch Deduplication & 5-Language SDKs**: Singleflight deduplication, short-TTL caching, native QQ batch RPC, `GET /v1/key/info` self-service quota inspection, and zero/light-dependency SDKs for **TypeScript**, **Python**, **Go**, **PHP**, and **Java**.
 
 ---
 
@@ -123,7 +128,7 @@ curl -X POST "https://wxcheck.it.com/v1/check" \
 ```json
 {
   "ok": true,
-  "trace_id": "multi-20261224-001",
+  "trace_id": "multi-20261229-001",
   "data": {
     "mode": "multi",
     "url": "https://api.sanhaijing.top/",
@@ -146,13 +151,14 @@ curl -X POST "https://wxcheck.it.com/v1/check" \
           "platform": "qq",
           "verdict": "BLOCKED",
           "level": "WARNING",
-          "level_cn": "风险拦截提示",
+          "level_cn": "未备案风险提示",
+          "middle_type": "ICP_UNFILED",
+          "block_type": "ICP_UNFILED",
           "title": "温馨提醒",
           "desc": "该网站未完成ICP备案，无法确认其安全性，如要继续访问，请注意保护个人信息。",
           "platform_meta": {
             "state": "MIDDLE_PAGE",
-            "code1": 0,
-            "code2": 15,
+            "middle_type": "ICP_UNFILED",
             "params": { "subeviltype": "2821" }
           }
         }
@@ -166,11 +172,12 @@ curl -X POST "https://wxcheck.it.com/v1/check" \
 
 | Method | Path | Purpose |
 | :---: | :--- | :--- |
-| `POST` | `/v1/check` | Check a single `http(s)` URL on `"wechat"` (default), `"qq"`, or `["wechat","qq"]` |
+| `POST` | `/v1/check` | Check a single `http(s)` URL on `"wechat"` (default), `"qq"`, or `["wechat","qq"]` (returns unified `level` & QQ `middle_type`) |
 | `POST` | `/v1/check/batch` | Batch check up to 50 URLs (or native batch RPC for QQ) with Singleflight dedup, order preservation & partial-failure quota refund |
 | `GET` | `/v1/status` | Cluster health, `supported_platforms`, and per-platform (`wechat` / `qq`) node availability summary |
+| `GET` | `/v1/key/info` | Inspect current API Key plan, remaining quota, rate/concurrency limits, expiration & 7-day usage (does not consume quota) |
 
-For full parameter schemas, QQ `platform_meta` definitions, HTTP status codes, rate-limit headers, and multi-language SDKs, see:
+For full parameter schemas, QQ 5-state payloads, `middle_type` & `block_type` definitions, HTTP status codes, rate-limit headers, and multi-language SDKs, see:
 - [GitHub Pages Interactive Docs](https://suanju.github.io/wxcheck/)
 - [docs/API.md](./docs/API.md)
 - [docs/SDK.md](./docs/SDK.md)

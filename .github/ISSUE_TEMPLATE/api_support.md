@@ -19,10 +19,11 @@ assignees: ""
 - [ ] `POST /v1/check`
 - [ ] `POST /v1/check/batch`
 - [ ] `GET /v1/status`
+- [ ] `GET /v1/key/info`
 - [ ] SDK 示例（请注明语言：TypeScript / Python / Go / PHP / Java）
 
 ### 2. 现象描述
-请简要描述你遇到的问题、期望结果与实际返回状态码：
+请简要描述你遇到的问题、期望结果与实际返回状态码（如 `level`、`middle_type`、`block_type`）：
 
 ### 3. 脱敏请求与响应信息（如有）
 - `trace_id`（响应体中的追踪 ID，便于排查）：

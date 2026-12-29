@@ -5,13 +5,13 @@ contact_links:
     about: 打开微安腾讯域名检测官网，免登录实时体验微信、QQ 或双平台并行检测，一键领取免费试用 API Key。
   - name: 📘 GitHub Pages 交互式文档与展示站
     url: https://suanju.github.io/wxcheck/
-    about: 浏览微信 + QQ 双平台风控对照、OpenAPI 规范与 5 语言 SDK 速查。
+    about: 浏览微信 + QQ 双平台风控对照（含 QQ 五态）、OpenAPI 规范与 5 语言 SDK 速查。
   - name: 🟢 微信风控展示（四态拦截页对照）
     url: https://wxcheck.it.com/risk-showcase
     about: 直观对比微信正常访问、红标停止访问、蓝标风险提示与长按复制限制界面与 JSON 字段。
-  - name: 🔵 QQ风控展示（安全中心中间页对照）
+  - name: 🔵 QQ风控展示（五态安全拦截对照）
     url: https://wxcheck.it.com/qq-risk-showcase
-    about: 直观对比 QQ 正常直开（code2=11）、举报/未备案中间页（subeviltype=2821）与复制访问限制及微信/QQ 差异。
+    about: 直观对比 QQ 正常直开、红页停止访问（BLOCKED）、安全风险（RISK_TIP）、未完成 ICP 备案（ICP_UNFILED）与复制访问限制及微信/QQ 差异。
   - name: ❓ 常见问题 FAQ 与申诉解封指南
     url: https://wxcheck.it.com/faq
-    about: 查阅双平台检测原理、状态码说明、共享配额退次机制、限流重试与官方申诉流程。
+    about: 查阅双平台检测原理、middle_type 与状态码说明、共享配额退次机制、限流重试与官方申诉流程。
